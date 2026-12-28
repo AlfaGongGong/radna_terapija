@@ -1,0 +1,773 @@
+/* ═══════════════════════════════════════════════════════════
+   BOOKLYFI — design.css (R1: tokeni i osnova)
+   Učitava se IZA style.css. Mijenja samo vrijednosti varijabli i
+   osnovne stilove; ne dira ID-eve ni strukturu komponenti.
+   Kontrasti (WCAG AA) provjereni testom tests/unit/test_ui_design.py
+   ═══════════════════════════════════════════════════════════ */
+
+:root {
+    /* Pozadine (tamna tema) */
+    --bg-0: #070b14;
+    --bg-1: #0e1626;
+    --bg-2: #16203a;
+    --bg-3: #1f2b49;
+
+    /* Tekst */
+    --tx-1: #eaf0fa;
+    --tx-2: #b4bfd4;
+    --tx-3: #8d99b3;
+
+    /* Akcenti: ispuna (bijeli tekst >= 4.5:1) i akcent za tekst/linkove */
+    --accent-1: #5b5ff0;
+    --accent-text: #9ea3ff;
+
+    /* Obrubi */
+    --bd: #243253;
+    --bd-soft: rgba(255, 255, 255, 0.06);
+
+    /* Radijusi */
+    --r-sm: 8px;
+    --r-md: 12px;
+    --r-lg: 16px;
+    --r-xl: 20px;
+
+    /* Razmaci (4 px osnova) */
+    --sp-1: 4px;
+    --sp-2: 8px;
+    --sp-3: 12px;
+    --sp-4: 16px;
+    --sp-5: 24px;
+    --sp-6: 32px;
+    --sp-7: 48px;
+
+    /* Skala fontova */
+    --fs-xs: 0.75rem;
+    --fs-sm: 0.875rem;
+    --fs-md: 1rem;
+    --fs-lg: 1.125rem;
+    --fs-xl: 1.375rem;
+    --fs-2xl: 1.75rem;
+    --lh-tight: 1.2;
+    --lh-body: 1.55;
+
+    /* Sjene i fokus */
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 16px rgba(0, 0, 0, 0.18);
+    --shadow-2: 0 2px 4px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.28);
+    --focus-ring: 0 0 0 2px var(--bg-0), 0 0 0 4px var(--accent-text);
+
+    /* Pokret */
+    --t-fast: 120ms ease;
+    --t-med: 200ms ease;
+    --t-slow: 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    /* R3: boje gumba s dokazanim kontrastom (bijeli tekst na ispuni >= 4.5:1) */
+    --ok-fill: #047857;
+    --ok-fill-hover: #065f46;
+    --danger-text: #fb7185;
+    --danger-fill: #be123c;
+    --gold-fill: #8b6914;
+    --gold-fill-hover: #7a5a10;
+    --ok-text: #34d399;
+}
+
+body.light {
+    --bg-0: #f6f1e7;
+    --bg-1: #ffffff;
+    --bg-2: #f9f7f1;
+    --bg-3: #ebe5d8;
+
+    --tx-1: #2a1a10;
+    --tx-2: #5a4129;
+    --tx-3: #6b6150;
+
+    --accent-1: #4f46e5;
+    --accent-text: #4338ca;
+    --danger-text: #be123c;
+    --ok-text: #047857;
+
+    --bd: #d9d0bf;
+    --bd-soft: rgba(42, 26, 16, 0.08);
+
+    --shadow-1: 0 1px 2px rgba(60, 40, 20, 0.08), 0 4px 16px rgba(60, 40, 20, 0.08);
+    --shadow-2: 0 2px 4px rgba(60, 40, 20, 0.12), 0 12px 32px rgba(60, 40, 20, 0.14);
+}
+
+/* ─────────── Osnova ─────────── */
+body {
+    color-scheme: dark;
+    font-size: var(--fs-md);
+    line-height: var(--lh-body);
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+    scrollbar-color: var(--bd) transparent;
+}
+
+body.light {
+    color-scheme: light;
+}
+
+h1, h2, h3, h4 {
+    line-height: var(--lh-tight);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+}
+
+::selection {
+    background: var(--accent-1);
+    color: #ffffff;
+}
+
+/* Fokus: vidljiv samo pri navigaciji tipkovnicom */
+:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+}
+
+button:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+/* Poštuj korisničku postavku smanjenog pokreta */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+
+/* ═══════════ R2a: pogledi (Rad, Kvaliteta, Knjiga, Alati) i donja navigacija ═══════════ */
+:root {
+    --nav-h: 64px;
+}
+
+.bottom-nav {
+    position: fixed;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    width: min(100%, 720px);
+    display: flex;
+    background: var(--bg-1);
+    border-top: 1px solid var(--bd);
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.25);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    z-index: 900;
+}
+
+.bn-btn {
+    flex: 1 1 0;
+    min-height: var(--nav-h);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: var(--sp-1) var(--sp-2);
+    background: transparent;
+    border: 0;
+    border-top: 3px solid transparent;
+    border-radius: 0;
+    color: var(--tx-3);
+    font: inherit;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.bn-btn .bn-ico {
+    font-size: 1.35rem;
+    line-height: 1;
+}
+
+.bn-btn:hover {
+    color: var(--tx-1);
+}
+
+.bn-btn.active {
+    color: var(--accent-text);
+    border-top-color: var(--accent-text);
+    background: var(--bg-2);
+}
+
+body[data-view] #app {
+    padding-bottom: calc(var(--nav-h) + var(--sp-4) + env(safe-area-inset-bottom, 0px));
+}
+
+/* Rad: zaglavlje + postavljanje ili nadzorna ploča; kartica s tabovima je sakrivena */
+body[data-view="rad"] .card-tabs {
+    display: none;
+}
+
+/* Ostali pogledi: samo kartica s tabovima te grupe */
+body[data-view]:not([data-view="rad"]) #setup-panel,
+body[data-view]:not([data-view="rad"]) #dashboard-panel {
+    display: none !important;
+}
+
+body[data-view="kvaliteta"] .tab-btn:not([data-group="kvaliteta"]),
+body[data-view="knjiga"] .tab-btn:not([data-group="knjiga"]),
+body[data-view="alati"] .tab-btn:not([data-group="alati"]) {
+    display: none;
+}
+
+body[data-view="kvaliteta"] .tab-nav {
+    display: none;
+}
+
+@media print {
+    .bottom-nav {
+        display: none;
+    }
+}
+
+/* ═══════════ R2b: kompaktna gornja traka (app bar) i pune oznake tabova ═══════════
+ * style.css koristi !important pa se ovdje nadjačava istom snagom. Ne dira id-eve. */
+.app-header {
+    position: sticky !important;
+    top: 0;
+    z-index: 850;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: var(--sp-1) var(--sp-3) !important;
+    padding: var(--sp-2) var(--sp-3) !important;
+    background: var(--bg-1) !important;
+    border-bottom: 1px solid var(--bd) !important;
+    border-radius: 0 !important;
+}
+
+.app-header .brand {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    flex-direction: row !important;
+    justify-content: flex-start !important;
+    gap: var(--sp-2) !important;
+}
+
+.app-header .brand-logo {
+    width: 32px !important;
+    height: 32px !important;
+}
+
+.app-header .brand-text {
+    width: auto !important;
+    align-items: flex-start !important;
+}
+
+.app-header .brand-title {
+    font-size: var(--fs-lg) !important;
+    letter-spacing: 0.1em !important;
+    text-align: left !important;
+    text-shadow: none !important;
+}
+
+.app-header .brand-tag {
+    display: none !important;
+}
+
+.app-header .header-controls {
+    flex: 0 1 auto !important;
+    width: auto !important;
+    padding-top: 0 !important;
+    border-top: 0 !important;
+    justify-content: flex-end !important;
+    gap: var(--sp-2) !important;
+}
+
+.app-header .status-badge {
+    flex: 0 1 auto !important;
+    max-width: 38vw !important;
+    padding: var(--sp-1) var(--sp-3) !important;
+}
+
+.app-header .status-text {
+    font-size: var(--fs-xs) !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+}
+
+.app-header .btn-icon {
+    width: 44px !important;
+    height: 44px !important;
+    font-size: var(--fs-md) !important;
+}
+
+.view-title {
+    flex: 1 0 100%;
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    color: var(--tx-2);
+    letter-spacing: 0.02em;
+    padding-top: var(--sp-1);
+    border-top: 1px solid var(--bd);
+}
+
+/* Tabovi unutar grupe: pune oznake, čitljiva veličina, ravnomjerno rasporedjeni */
+.tab-nav .tab-btn {
+    flex: 1 1 auto !important;
+    justify-content: center !important;
+    min-height: 44px !important;
+    padding: var(--sp-2) var(--sp-3) !important;
+    font-size: var(--fs-sm) !important;
+    letter-spacing: 0 !important;
+}
+
+@media (max-width: 380px) {
+    .app-header .status-badge {
+        display: none !important;
+    }
+}
+
+/* ═══════════ R3: kartice, gumbi, polja i forme ═══════════
+ * Učitava se iza style.css; !important samo gdje ga style.css već koristi. */
+.card {
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-1);
+}
+
+.card-title {
+    font-size: var(--fs-md);
+    margin-bottom: var(--sp-3);
+}
+
+.card-desc {
+    font-size: var(--fs-sm);
+    color: var(--tx-2);
+    line-height: var(--lh-body);
+}
+
+/* Forme */
+.form-group {
+    margin-bottom: var(--sp-4);
+}
+
+.form-group label {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--tx-2);
+    margin-bottom: var(--sp-2);
+}
+
+select,
+.key-input,
+textarea,
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]) {
+    min-height: 44px;
+    padding: var(--sp-3);
+    font-size: var(--fs-md);
+    border-radius: var(--r-md);
+    color: var(--tx-1);
+    background: var(--bg-2);
+}
+
+textarea {
+    line-height: var(--lh-body);
+}
+
+::placeholder {
+    color: var(--tx-3);
+    opacity: 1;
+}
+
+select:focus,
+.key-input:focus,
+textarea:focus,
+input:focus {
+    border-color: var(--accent-text);
+    box-shadow: 0 0 0 3px rgba(130, 136, 255, 0.28);
+}
+
+select:disabled,
+input:disabled,
+textarea:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: var(--accent-1);
+}
+
+.checkbox-row {
+    min-height: 44px;
+    padding: var(--sp-3);
+    border-radius: var(--r-md);
+    font-size: var(--fs-sm);
+}
+
+.checkbox-row input {
+    width: 20px;
+    height: 20px;
+}
+
+/* Gumbi: cilj dodira 44 px, čitljiv tekst, bez skakanja pri dodiru */
+.btn {
+    min-height: 44px;
+    padding: var(--sp-3) var(--sp-4);
+    font-size: var(--fs-sm);
+}
+
+.btn-sm {
+    padding: var(--sp-2) var(--sp-3);
+    font-size: 0.8rem;
+}
+
+.btn:hover:not(:disabled),
+.btn-launch:hover:not(:disabled),
+.btn-gold:hover:not(:disabled) {
+    transform: none;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: var(--accent-1);
+    border-color: var(--accent-1);
+    filter: brightness(1.15);
+}
+
+.btn-success {
+    background: var(--ok-fill);
+    border-color: var(--ok-fill);
+    color: #fff;
+}
+
+.btn-success:hover:not(:disabled) {
+    background: var(--ok-fill-hover);
+    border-color: var(--ok-fill-hover);
+}
+
+.btn-danger {
+    background: transparent;
+    border-color: var(--danger-text);
+    color: var(--danger-text);
+}
+
+.btn-danger:hover:not(:disabled) {
+    background: var(--danger-fill);
+    border-color: var(--danger-fill);
+    color: #fff;
+}
+
+.btn-launch {
+    min-height: 52px;
+    background: var(--accent-1);
+    font-size: var(--fs-md);
+}
+
+.btn-launch:hover:not(:disabled) {
+    filter: brightness(1.15);
+}
+
+.btn-gold {
+    min-height: 48px;
+    background: var(--gold-fill);
+    font-size: var(--fs-sm);
+}
+
+.btn-gold:hover:not(:disabled) {
+    background: var(--gold-fill-hover);
+}
+
+/* ═══════════ R4: dashboard (napredak, statusi, prazna stanja, logovi) ═══════════ */
+.download-strip {
+    flex-wrap: wrap;
+    border-radius: var(--r-lg);
+    padding: var(--sp-3) var(--sp-4);
+}
+
+.download-strip-title {
+    font-size: var(--fs-md);
+    color: var(--ok-text);
+}
+
+.download-strip-subtitle {
+    font-size: var(--fs-sm);
+}
+
+.download-strip-btns {
+    flex: 1 0 100%;
+}
+
+.download-strip-btns .btn {
+    width: 100%;
+}
+
+.card-kontekst {
+    border-radius: var(--r-lg);
+}
+
+.kontekst-row {
+    font-size: var(--fs-sm);
+}
+
+.k-knjiga {
+    color: var(--accent-text);
+}
+
+.k-fajl {
+    color: var(--tx-2);
+}
+
+.stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--sp-2);
+}
+
+@media (min-width: 520px) {
+    .stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .quality-summary-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+.stat-box {
+    padding: var(--sp-3);
+}
+
+.stat-label {
+    font-size: var(--fs-xs);
+    color: var(--tx-2);
+    letter-spacing: 0.04em;
+}
+
+.stat-value {
+    font-size: var(--fs-md);
+}
+
+#stat-avg-quality {
+    color: var(--accent-text) !important;
+}
+
+.progress-track {
+    height: 10px;
+}
+
+.progress-meta {
+    font-size: var(--fs-sm);
+    color: var(--tx-2);
+}
+
+@media (max-width: 520px) {
+    .live-preview-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.preview-box-text {
+    font-size: var(--fs-sm);
+    -webkit-line-clamp: 6;
+}
+
+.control-bar {
+    gap: var(--sp-2);
+}
+
+.control-bar .btn {
+    flex: 1 1 auto;
+}
+
+.control-bar .btn-outline {
+    flex: 1 0 100%;
+}
+
+.quality-summary-grid {
+    gap: var(--sp-2);
+}
+
+.qs-box-label,
+.qs-box-hint,
+.qs-metric-label {
+    font-size: var(--fs-xs);
+    color: var(--tx-2);
+}
+
+.tab-empty {
+    border: 1px dashed var(--bd);
+    border-radius: var(--r-md);
+    padding: var(--sp-6) var(--sp-4);
+    color: var(--tx-2);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-body);
+}
+
+/* Live status: sklopiv; zatvoreno = samo trenutni korak */
+.human-timeline .timeline-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 44px;
+    cursor: pointer;
+}
+
+.human-timeline .timeline-title::after {
+    content: "▾";
+    color: var(--tx-3);
+}
+
+.human-timeline.collapsed .timeline-title::after {
+    content: "▸ detalji";
+    font-size: var(--fs-xs);
+}
+
+.human-timeline.collapsed .timeline-item:not(.active) {
+    display: none;
+}
+
+.human-timeline.collapsed .timeline-items::before {
+    display: none;
+}
+
+/* Logovi na zahtjev */
+.log-details {
+    margin-top: var(--sp-2);
+}
+
+.log-details > summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    cursor: pointer;
+    color: var(--accent-text);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+}
+
+.log-details[open] > summary {
+    margin-bottom: var(--sp-2);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   R5: modali i obavijesti (toast). Dodano na kraj; ne dira id-eve.
+   ═══════════════════════════════════════════════════════════ */
+.modal-overlay {
+    backdrop-filter: none;
+    background: rgba(3, 6, 12, 0.82);
+    z-index: 1200;
+    padding: var(--sp-4);
+    padding-bottom: calc(var(--sp-4) + env(safe-area-inset-bottom, 0px));
+}
+
+.modal {
+    background: var(--bg-1);
+    border: 1px solid var(--bd);
+    border-radius: var(--r-xl);
+    padding: var(--sp-5);
+    max-width: 440px;
+    max-height: 88dvh;
+    max-height: 88vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.modal-title { font-size: var(--fs-lg, 1.125rem); }
+.modal-body { font-size: var(--fs-sm, 0.9rem); line-height: 1.6; color: var(--tx-2); }
+.modal-pct-label { color: var(--tx-2); }
+
+.modal-actions { flex-direction: column-reverse; gap: var(--sp-2); }
+.modal-actions .btn { flex: none; width: 100%; min-height: 48px; }
+
+@media (min-width: 560px) {
+    .modal-actions { flex-direction: row; }
+    .modal-actions .btn { flex: 1; width: auto; }
+}
+
+/* Uski ekran: modal kao donji list */
+@media (max-width: 559px) {
+    .modal-overlay { align-items: flex-end; padding: 0; }
+    .modal-overlay .modal {
+        max-width: none;
+        border-radius: var(--r-xl) var(--r-xl) 0 0;
+        padding-bottom: calc(var(--sp-5) + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+/* Toast: iznad donje navigacije, uz sredinu, cijela sirina na uskom ekranu */
+#toast-container {
+    top: auto;
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(var(--nav-h, 64px) + var(--sp-3) + env(safe-area-inset-bottom, 0px));
+    width: min(92vw, 420px);
+    align-items: stretch;
+    z-index: 1300;
+}
+
+.toast {
+    max-width: none;
+    padding: var(--sp-3) var(--sp-4);
+    font-size: var(--fs-sm, 0.9rem);
+    line-height: 1.45;
+    color: var(--tx-1);
+    background: var(--bg-2);
+    border: 1px solid var(--bd);
+    border-left-width: 4px;
+    animation: bfToastUp 180ms ease;
+}
+
+@keyframes bfToastUp {
+    from { transform: translateY(12px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toast { animation: none; }
+}
+
+/* Dok je modal otvoren: toast ide na vrh */
+body:has(.modal-overlay.open) #toast-container {
+    bottom: auto;
+    top: calc(var(--sp-3) + env(safe-area-inset-top, 0px));
+}
+
+/* R6: poliranje (fokus, ciljevi dodira, smanjeno kretanje, forsirane boje) */
+a:focus-visible, button:focus-visible, [role="button"]:focus-visible, summary:focus-visible,
+input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--focus-ring, #7aa2ff);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  button, .btn, [role="button"], select, summary, .tab-btn {
+    min-height: 44px;
+  }
+  button, .btn, [role="button"], .tab-btn {
+    min-width: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (forced-colors: active) {
+  :focus-visible { outline: 2px solid Highlight; }
+  button, .btn, [role="button"] { border: 1px solid ButtonText; }
+}
+
+/* Tab uredjivaca nije u traci: otvara se klikom na blok */
+.tab-nav .tab-btn[data-tab="tab-review"] {
+    display: none !important;
+}

@@ -1,0 +1,112 @@
+{
+  "Brady": {
+    "rod": "M",
+    "clue_m": 29,
+    "clue_z": 0
+  },
+  "Richarda": {
+    "rod": "M",
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Sifkitz": {
+    "rod": "M",
+    "clue_m": 39,
+    "clue_z": 0
+  },
+  "Berkowitz": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Problem": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Bradyja": {
+    "rod": "M",
+    "clue_m": 7,
+    "clue_z": 0
+  },
+  "Ekonomija": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Jelen": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Bradyju": {
+    "rod": "M",
+    "clue_m": 5,
+    "clue_z": 0
+  },
+  "Carlos": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 2
+  },
+  "Još": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Cesta": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 2
+  },
+  "Freddy": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Cat": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "David": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Neprestano": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Rand": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Ujutro": {
+    "rod": "M",
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Teško": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Prejako": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Životinja": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Zatim": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  }
+}

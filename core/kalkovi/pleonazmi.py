@@ -1,0 +1,63 @@
+"""
+core/kalkovi/pleonazmi.py
+Kategorija: Pleonazmi i suvišne konstrukcije (~45 zamjena)
+Autor: BooklyFi QA pipeline — V10.3+
+
+Filozofija: Pleonazam je suvišan element koji ne dodaje značenje.
+Uklanjamo ga bez gubitka smisla. Redosljed: specifičnije ispred
+općenitijeg da nema false-positive kolizija.
+"""
+
+PLEONAZMI = [
+    # ── 1. Suvišni priložni dodaci uz glagole kretanja/stanja ──────────────
+    (r"\bpopeti\s+se\s+gore\b", "popeti se"),
+    (r"\bpopeo\s+se\s+gore\b", "popeo se"),
+    (r"\bpopela\s+se\s+gore\b", "popela se"),
+    (r"\bnastaviti\s+(?:i\s+)?dalje\b", "nastaviti"),
+    (r"\bnastavlja\s+(?:i\s+)?dalje\b", "nastavlja"),
+    # F1.4 ZAMRZNUTO: zamjena kvari rod/broj ili znacenje
+    # (r"\bkrenuti\s+naprijed\b", "krenuti"),
+    # F1.4 ZAMRZNUTO: zamjena kvari rod/broj ili znacenje
+    # (r"\bkrenuo\s+naprijed\b", "krenuo"),
+    # F1.4 ZAMRZNUTO: zamjena kvari rod/broj ili znacenje
+    # (r"\bkrenula\s+naprijed\b", "krenula"),
+    (r"\bvratiti\s+se\s+natrag\b", "vratiti se"),
+    (r"\bvratio\s+se\s+natrag\b", "vratio se"),
+    (r"\bvratila\s+se\s+natrag\b", "vratila se"),
+    (r"\bvratili\s+se\s+natrag\b", "vratili se"),
+    # ── 2. Suvišna pojačavanja pridjeva ─────────────────────────────────────
+    # F1.4 ZAMRZNUTO: zamjena kvari rod/broj ili znacenje
+    # (r"\bpotpuno\s+uništen(?:a|o|i|e)?\b", "uništen"),
+    (r"\bpotpuno\s+mrtva\b", "mrtva"),
+    (r"\bpotpuno\s+mrtvo\b", "mrtvo"),
+    # F1.4 ZAMRZNUTO: zamjena kvari rod/broj ili znacenje
+    # (r"\bpotpuno\s+prazn(?:a|o|i|e)?\b", "prazno"),
+    # F1.4 ZAMRZNUTO: zamjena kvari rod/broj ili znacenje
+    # (r"\bapsoluto\s+sigurn(?:a|o|i|e)?\b", "sigurno"),
+    # F1.4 ZAMRZNUTO: zamjena kvari rod/broj ili znacenje
+    # (r"\bsasvim\s+jednak(?:a|o|i|e)?\b", "jednak"),
+    # F1.4 ZAMRZNUTO: zamjena kvari rod/broj ili znacenje
+    # (r"\bidentično\s+ist(?:a|o|i|e)?\b", "isto"),
+    # ── 3. Vremenski pleonazmi ───────────────────────────────────────────────
+    (r"\bu\s+toku\s+dana\b", "danju"),
+    (r"\bu\s+toku\s+noći\b", "noću"),
+    (r"\bu\s+toku\s+vremena\b", "s vremenom"),
+    (r"\btokom\s+čitavog\s+dana\b", "cijeli dan"),
+    (r"\btokom\s+cijelog\s+dana\b", "cijeli dan"),
+    (r"\bna\s+kraju\s+krajeva\b", "naposljetku"),
+    (r"\bkonačno\s+i\s+definitivno\b", "konačno"),
+    # ── 4. Osobne zamjenice uz "sam/lično" ───────────────────────────────────
+    # F1.4 ZAMRZNUTO: zamjena kvari rod/broj ili znacenje
+    # (r"\bsam\s+lično\b", "osobno"),
+    # F1.4 ZAMRZNUTO: zamjena kvari rod/broj ili znacenje
+    # (r"\bsama\s+lično\b", "osobno"),
+    # ── 5. Glagolski pleonazmi ───────────────────────────────────────────────
+    (r"\bvidjeti\s+(?:na\s+)?vlastite\s+oči\b", "vidjeti"),
+    (r"\bvidio\s+(?:na\s+)?vlastite\s+oči\b", "vidio"),
+    (r"\bčuti\s+(?:na\s+)?vlastite\s+uši\b", "čuti"),
+    (r"\bčuo\s+(?:na\s+)?vlastite\s+uši\b", "čuo"),
+    (r"\bponoviti\s+(?:još\s+)?jednom\s+(?:više|opet)\b", "ponoviti"),
+    (r"\bponovio\s+(?:još\s+)?jednom\s+(?:više|opet)\b", "ponovio"),
+    # ── 6. Opisni pleonazmi ──────────────────────────────────────────────────
+    (r"\bmladi\s+podmladak\b", "podmladak"),
+]

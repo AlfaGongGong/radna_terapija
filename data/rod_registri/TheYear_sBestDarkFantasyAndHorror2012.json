@@ -1,0 +1,1792 @@
+{
+  "On": {
+    "rod": "M",
+    "clue_m": 67,
+    "clue_z": 0
+  },
+  "Kuća": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 5
+  },
+  "David": {
+    "rod": "M",
+    "clue_m": 23,
+    "clue_z": 0
+  },
+  "Michael": {
+    "rod": "M",
+    "clue_m": 7,
+    "clue_z": 0
+  },
+  "Proslava": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 4
+  },
+  "Vožnja": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 4
+  },
+  "Kuhinja": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Zatim": {
+    "rod": "M",
+    "clue_m": 25,
+    "clue_z": 8
+  },
+  "Jane": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 8
+  },
+  "Struja": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 5
+  },
+  "Garaža": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 3
+  },
+  "E-ove": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Hladnoća": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Priča": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Pete": {
+    "rod": "M",
+    "clue_m": 10,
+    "clue_z": 0
+  },
+  "Barry": {
+    "rod": "M",
+    "clue_m": 11,
+    "clue_z": 0
+  },
+  "May": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 3
+  },
+  "Debeljak": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Tootie": {
+    "rod": "M",
+    "clue_m": 14,
+    "clue_z": 0
+  },
+  "Alma": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 1
+  },
+  "Obično": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Johnson": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Mjesec": {
+    "rod": "M",
+    "clue_m": 9,
+    "clue_z": 0
+  },
+  "Forda": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Igla": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Istina": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 2
+  },
+  "Zvuk": {
+    "rod": "M",
+    "clue_m": 6,
+    "clue_z": 0
+  },
+  "Upaljač": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Vincent": {
+    "rod": "M",
+    "clue_m": 18,
+    "clue_z": 0
+  },
+  "Pepera": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Eileen": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 5
+  },
+  "Čim": {
+    "rod": "Ž",
+    "clue_m": 3,
+    "clue_z": 5
+  },
+  "Harpootlian": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 9
+  },
+  "Zrak": {
+    "rod": "M",
+    "clue_m": 11,
+    "clue_z": 0
+  },
+  "Automobil": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Kutija": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 3
+  },
+  "Andrews": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 8
+  },
+  "Tetka": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 2
+  },
+  "Jaldaki": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Verlaine": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Ellen": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 9
+  },
+  "Glas": {
+    "rod": "M",
+    "clue_m": 6,
+    "clue_z": 0
+  },
+  "Smrad": {
+    "rod": "M",
+    "clue_m": 4,
+    "clue_z": 0
+  },
+  "Rodric": {
+    "rod": "M",
+    "clue_m": 26,
+    "clue_z": 0
+  },
+  "Engleska": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 2
+  },
+  "Dječak": {
+    "rod": "M",
+    "clue_m": 14,
+    "clue_z": 0
+  },
+  "Lijepa": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 2
+  },
+  "Kuga": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Dvorac": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Richard": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Više": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Hodnik": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Otac": {
+    "rod": "M",
+    "clue_m": 9,
+    "clue_z": 0
+  },
+  "Majka": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 10
+  },
+  "Minuta": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 3
+  },
+  "Zeev": {
+    "rod": "M",
+    "clue_m": 13,
+    "clue_z": 0
+  },
+  "Casperon": {
+    "rod": "M",
+    "clue_m": 5,
+    "clue_z": 0
+  },
+  "Čovjek": {
+    "rod": "M",
+    "clue_m": 6,
+    "clue_z": 0
+  },
+  "Noć": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 11
+  },
+  "Musette": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 3
+  },
+  "Upravo": {
+    "rod": "M",
+    "clue_m": 7,
+    "clue_z": 0
+  },
+  "Anton": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Onda": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 1
+  },
+  "Duvalle": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Soba": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 5
+  },
+  "Stvar": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 6
+  },
+  "Mark": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Vikki": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 6
+  },
+  "Brzo": {
+    "rod": "M",
+    "clue_m": 8,
+    "clue_z": 2
+  },
+  "Visok": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Frank": {
+    "rod": "M",
+    "clue_m": 41,
+    "clue_z": 0
+  },
+  "Slobodan": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Bill": {
+    "rod": "M",
+    "clue_m": 6,
+    "clue_z": 0
+  },
+  "Big": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Iznenada": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Krevet": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Dan": {
+    "rod": "M",
+    "clue_m": 4,
+    "clue_z": 0
+  },
+  "Okovratnik": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Junior": {
+    "rod": "M",
+    "clue_m": 7,
+    "clue_z": 0
+  },
+  "Hladna": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Daman": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Jonathan": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Macbeth": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 3
+  },
+  "Meta": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Catherine": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 4
+  },
+  "Rumson": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Vanjski": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Šanker": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Dobro": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Kovač": {
+    "rod": "M",
+    "clue_m": 8,
+    "clue_z": 0
+  },
+  "Henrietta": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 6
+  },
+  "Most": {
+    "rod": "M",
+    "clue_m": 5,
+    "clue_z": 0
+  },
+  "Indio": {
+    "rod": "M",
+    "clue_m": 8,
+    "clue_z": 0
+  },
+  "Ubrzo": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Indijanac": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Šerif": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Earp": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Djevojka": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Posao": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Kraljica": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 2
+  },
+  "Krv": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 2
+  },
+  "Ponovo": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Edward": {
+    "rod": "M",
+    "clue_m": 6,
+    "clue_z": 0
+  },
+  "Čajnik": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Edwarda": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Russell": {
+    "rod": "M",
+    "clue_m": 14,
+    "clue_z": 0
+  },
+  "Kasnije": {
+    "rod": "M",
+    "clue_m": 4,
+    "clue_z": 0
+  },
+  "Riley": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 7
+  },
+  "Beecher": {
+    "rod": "M",
+    "clue_m": 4,
+    "clue_z": 0
+  },
+  "Robbie": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Popis": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Owens": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Razgovor": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Lacey": {
+    "rod": "M",
+    "clue_m": 5,
+    "clue_z": 1
+  },
+  "Lily": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 29
+  },
+  "Žena": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 2
+  },
+  "Zemlja": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 5
+  },
+  "Močvara": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 3
+  },
+  "Biddie": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 2
+  },
+  "Mallory": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Victor": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Robert": {
+    "rod": "M",
+    "clue_m": 7,
+    "clue_z": 0
+  },
+  "Tata": {
+    "rod": "M",
+    "clue_m": 4,
+    "clue_z": 0
+  },
+  "Težina": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 3
+  },
+  "Arthur": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Mjesecima": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 3
+  },
+  "Glazba": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 4
+  },
+  "Rory": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Theodore": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Gerald": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Kohler": {
+    "rod": "M",
+    "clue_m": 20,
+    "clue_z": 0
+  },
+  "Atrij": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Campion": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 11
+  },
+  "Jack": {
+    "rod": "M",
+    "clue_m": 5,
+    "clue_z": 0
+  },
+  "Bump": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Mačka": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Unutra": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 2
+  },
+  "Anthea": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 12
+  },
+  "Jeffrey": {
+    "rod": "M",
+    "clue_m": 63,
+    "clue_z": 0
+  },
+  "Pisma": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Evelyn": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 18
+  },
+  "Becca": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 3
+  },
+  "Moira": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 11
+  },
+  "Chris": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Ant": {
+    "rod": "Ž",
+    "clue_m": 1,
+    "clue_z": 13
+  },
+  "Prozor": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Fudge": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Fogou": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Ranije": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 2
+  },
+  "Evan": {
+    "rod": "M",
+    "clue_m": 4,
+    "clue_z": 0
+  },
+  "Voda": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 6
+  },
+  "Harry": {
+    "rod": "M",
+    "clue_m": 7,
+    "clue_z": 0
+  },
+  "Unutrašnjost": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Naposljetku": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 1
+  },
+  "Thomsa": {
+    "rod": "Ž",
+    "clue_m": 1,
+    "clue_z": 9
+  },
+  "Zloćudno": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Penzance": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Tama": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Dugo": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Knjiga": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Stuart": {
+    "rod": "M",
+    "clue_m": 30,
+    "clue_z": 0
+  },
+  "Stara": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Cheryl": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 8
+  },
+  "Sarah": {
+    "rod": "Ž",
+    "clue_m": 1,
+    "clue_z": 11
+  },
+  "Publikum": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Claire": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 2
+  },
+  "Philippea": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Ulica": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 5
+  },
+  "Sophie": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 3
+  },
+  "Dinamo": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Tapeta": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 4
+  },
+  "Lockett": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Učinak": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Delorme": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Stariji": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Semiramis": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Kiša": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 2
+  },
+  "Monsieur": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "John": {
+    "rod": "M",
+    "clue_m": 25,
+    "clue_z": 0
+  },
+  "Obješeni": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Nehajno": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Flaša": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Agnes": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 6
+  },
+  "Demonica": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 3
+  },
+  "Jednom": {
+    "rod": "Ž",
+    "clue_m": 1,
+    "clue_z": 4
+  },
+  "Demon": {
+    "rod": "M",
+    "clue_m": 6,
+    "clue_z": 5
+  },
+  "Martin": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 1
+  },
+  "Hubert": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 1
+  },
+  "Thomas": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 1
+  },
+  "Dryland": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 1
+  },
+  "Mathelin": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 1
+  },
+  "Đavo": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Pelerin": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Žila": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 3
+  },
+  "Orford": {
+    "rod": "M",
+    "clue_m": 4,
+    "clue_z": 0
+  },
+  "Tomu": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Orfordu": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Nježno": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Whiteoak": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 2
+  },
+  "Graceville": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 2
+  },
+  "Svijet": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Strmina": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Abbie": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 25
+  },
+  "Derek": {
+    "rod": "M",
+    "clue_m": 10,
+    "clue_z": 0
+  },
+  "Najgladnija": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Gotovo": {
+    "rod": "M",
+    "clue_m": 4,
+    "clue_z": 1
+  },
+  "Kork": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Žig": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Smola": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 4
+  },
+  "Tomai": {
+    "rod": "M",
+    "clue_m": 4,
+    "clue_z": 0
+  },
+  "WC": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Berkley": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 77
+  },
+  "Abriel": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Pištolj": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 1
+  },
+  "Uličica": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 3
+  },
+  "Taksi": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Šetnja": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Promet": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Aaron": {
+    "rod": "M",
+    "clue_m": 9,
+    "clue_z": 0
+  },
+  "Magla": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Iako": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Većina": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Doktor": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Erick": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Librarianov": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Sibley": {
+    "rod": "M",
+    "clue_m": 5,
+    "clue_z": 3
+  },
+  "Oidip": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Ideja": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 3
+  },
+  "Leonard": {
+    "rod": "M",
+    "clue_m": 43,
+    "clue_z": 0
+  },
+  "Generator": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Kora": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 3
+  },
+  "Sibleyjeve": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Amfiteatar": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Pod": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Leonardu": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Stvor": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Seamus": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Problem": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Churchill": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 4
+  },
+  "Pisati": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "AČNA": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Paket": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Papir": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Bankar": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Karta": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Pepper": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Shaedeina": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Auto": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Previše": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Nadir": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Al-Jaldaki": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Moćan": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Odjednom": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Tyfa": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 1
+  },
+  "Marten": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Još": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 2
+  },
+  "Terasa": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Kvak": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Očajnički": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Katarina": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Barmen": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Tada": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 3
+  },
+  "Frani": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 3
+  },
+  "Gitara": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 2
+  },
+  "Davidu": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 3
+  },
+  "Sherron": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Džejn": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 3
+  },
+  "Princeza": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 2
+  },
+  "Ponedjeljkom": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Kakva": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 2
+  },
+  "Propovjednik": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Takva": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Meksikanac": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Miris": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Boja": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 2
+  },
+  "Uvijek": {
+    "rod": "Ž",
+    "clue_m": 1,
+    "clue_z": 3
+  },
+  "Nekoć": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Smrt": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 2
+  },
+  "Wayland": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Sudac": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Odjeća": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Vivien": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 2
+  },
+  "Džefri": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Slatkiš": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Trava": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 2
+  },
+  "Antin": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Nisam": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 1
+  },
+  "Ponuda": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Sumnjičavo": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Dvaput": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Publika": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 2
+  },
+  "Kler": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Plin": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Delormeu": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Zmija": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Maman": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 2
+  },
+  "Mrtvac": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Boca": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Ubica": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Gemegishkirihallat": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 1
+  },
+  "Rim": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Majci": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Zamalo": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Grad": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Pergament": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Prostor": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Stranac": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Prilika": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Intenzivno": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 2
+  },
+  "Simbol": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Polako": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Udarac": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Šteta": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 2
+  },
+  "Stvarno": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Knjižničar": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Bloom": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Odgovor": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Navodno": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Ljuska": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 2
+  },
+  "Zasigurno": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Vjerojatno": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Ambalaža": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Mršavi": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Osjećaj": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Ploča": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Gumb": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Veranda": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Billu": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Cilj": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Pažljivo": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Lovac": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Rov": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Nos": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Sam": {
+    "rod": null,
+    "clue_m": 2,
+    "clue_z": 0
+  },
+  "Njima": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Roberta": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Rep": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Slama": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Kućica": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Mrko": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Cherry": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Tomaij": {
+    "rod": "M",
+    "clue_m": 4,
+    "clue_z": 0
+  },
+  "Snijeg": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Ms": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 2
+  },
+  "Lik": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Prostorija": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Berkleyin": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Berkli": {
+    "rod": "Ž",
+    "clue_m": 0,
+    "clue_z": 9
+  },
+  "Bibliotekarev": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Kofein": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Jutros": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Umješnost": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Tutanj": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  },
+  "Stvorenje": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Juliana": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Joey": {
+    "rod": "M",
+    "clue_m": 3,
+    "clue_z": 0
+  },
+  "Charbuque": {
+    "rod": null,
+    "clue_m": 0,
+    "clue_z": 1
+  },
+  "Stephen": {
+    "rod": null,
+    "clue_m": 1,
+    "clue_z": 0
+  }
+}

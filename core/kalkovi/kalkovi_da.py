@@ -1,0 +1,106 @@
+"""
+core/kalkovi/da.py
+Kategorija: Suvišno "da" uz glagole (srbizmi / balkanski sintaktički kalk)
+
+U standardnom hrvatskom književnom jeziku infinitiv se koristi
+direktno uz modalne i fazne glagole. Konstrukcija "modal + da + prezent"
+je srbizam koji AI modeli (posebno Groq/Cerebras/SambaNova) uvode jer su
+pretežno trenirani na srpskom korpusu.
+
+ISPRAVNO:   "morao je otići"
+POGREŠNO:   "morao je da ode"
+
+ISPRAVNO:   "počela je plakati"
+POGREŠNO:   "počela je da plače"
+
+Napomena o patternima:
+- \b osigurava granicu riječi
+- Glagoli u zamjeni su infinitivi BHS oblika
+- Redosljed u listi je bitan — specifičniji patrni idu prije općenitijih
+- Prezentski oblici (ode, plače...) se ne mogu uvijek auto-ispraviti
+  jer zahtijevaju kontekst → te ostavljamo za AI lektor prolaz
+- Pokrivamo: moći, morati, smjeti, htjeti, željeti, početi, nastaviti,
+  prestati, trebati, uspjeti, znati, voljeti, nastojati, pokušati,
+  namjeravati, planirati, odlučiti, zaboraviti, sjetiti se, navikavati,
+  učiti, početi, završiti, izbjeći, odbiti, pristati, obećati,
+  primorati, tjerati, pustiti, dati (dopuštanje), pomoći, učiti (koga)
+"""
+
+# ─────────────────────────────────────────────────────────────────────────────
+# POMOĆNI BUILDER — generira sve lične oblike za dati glagol
+# ─────────────────────────────────────────────────────────────────────────────
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# LISTA KALKOVA
+# Format: (pattern, zamjena) — re.IGNORECASE se primjenjuje automatski
+# ─────────────────────────────────────────────────────────────────────────────
+
+KALKOVI = [
+    # ═══════════════════════════════════════════════════════════════════
+    # FRAZNI KALKOVI — dodani 2026-09-25
+    # Ovi patterni su BEZ capture grupe (bez \1) — sigurni.
+    # Zamjenjuju ustaljene frazne kalkove engleskog u HR.
+    # ═══════════════════════════════════════════════════════════════════
+    (r"\bu cilju da\b", r"da bi"),
+    (r"\bs ciljem da\b", r"da bi"),
+    (r"\bsa svrhom da\b", r"da bi"),
+    (r"\bu svrhu da\b", r"da bi"),
+    (r"\bu pogledu\s+", r"što se tiče "),
+    # F1.4 ZAMRZNUTO: u HR/BS ima i doslovno znacenje (veza, strana, red, kretanje); zamjena kvari recenicu
+    # (r"\bu vezi sa\s+", r"o "),
+    # F1.4 ZAMRZNUTO: u HR/BS ima i doslovno znacenje (veza, strana, red, kretanje); zamjena kvari recenicu
+    # (r"\bu vezi s\s+", r"o "),
+    (r"\bimati u vidu\b", r"imati na umu"),
+    (r"\bimaju[ćc]i u vidu\b", r"s obzirom na"),
+    (r"\bimaju[ćc]i u vidu to\b", r"s obzirom na to"),
+    (r"\buzeti u obzir to da\b", r"uzeti u obzir da"),
+    (r"\bna osnovu toga\b", r"iz toga"),
+    (r"\biz razloga [šs]to\b", r"jer"),
+    (r"\biz razloga [šs]to je\b", r"jer je"),
+    (r"\bu svjetlu toga\b", r"s obzirom na to"),
+    (r"\bu svijetlu toga\b", r"s obzirom na to"),
+    (r"\bu stvari\b", r"zapravo"),
+    (r"\bnaravno da\b", r"naravno"),
+    # F1.4 ZAMRZNUTO: u HR/BS ima i doslovno znacenje (veza, strana, red, kretanje); zamjena kvari recenicu
+    # (r"\bpored toga\b", r"osim toga"),
+    # F1.4 ZAMRZNUTO: u HR/BS ima i doslovno znacenje (veza, strana, red, kretanje); zamjena kvari recenicu
+    # (r"\bs druge strane\b", r"nasuprot tome"),
+    (r"\b[čc]ini se da\b", r"izgleda da"),
+    (r"\bka[žz]e se da\b", r"tvrdi se da"),
+    (r"\bna neki na[čc]in\b", r"nekako"),
+    (r"\bna kraju dana\b", r"naposljetku"),
+    (r"\bkao [šs]to je poznato\b", r"poznato je da"),
+    (r"\bu najmanju ruku\b", r"barem"),
+    (r"\bs vremena na vrijeme\b", r"povremeno"),
+    (r"\bu to vrijeme\b", r"tada"),
+    (r"\biznad svega\b", r"povrh svega"),
+    # F1.4 ZAMRZNUTO: u HR/BS ima i doslovno znacenje (veza, strana, red, kretanje); zamjena kvari recenicu
+    # (r"\bu prvom redu\b", r"prvenstveno"),
+    (r"\bposljednje ali ne najmanje va[žz]no\b", r"naposljetku, ali ne manje važno"),
+    (r"\bu krajnjoj liniji\b", r"naposljetku"),
+    (r"\bu pogledu na to\b", r"glede toga"),
+    (r"\bkao rezultat toga\b", r"zbog toga"),
+    (r"\bkao rezultat\s+", r"zbog "),
+    (r"\bbez sumnje\b", r"nesumnjivo"),
+    (r"\bu svrhu toga\b", r"u tu svrhu"),
+    (r"\bs obzirom da\b", r"budući da"),
+    (r"\bu slu[čc]aju da\b", r"ako"),
+    (r"\bpod uslovom da\b", r"ako"),
+    (r"\biz tog razloga\b", r"zato"),
+    (r"\bna kraju krajeva\b", r"naposljetku"),
+    (r"\bna taj na[čc]in\b", r"tako"),
+    (r"\biz tog ugla\b", r"iz te perspektive"),
+    (r"\bu tom pogledu\b", r"u tom smislu"),
+    (r"\bu potpunosti\b", r"potpuno"),
+    (r"\bu cjelosti\b", r"u cijelosti"),
+    # F1.4 ZAMRZNUTO: u HR/BS ima i doslovno znacenje (veza, strana, red, kretanje); zamjena kvari recenicu
+    # (r"\bs toga\b", r"stoga"),
+    (r"\buprkos tome\b", r"unatoč tome"),
+    # F1.4 ZAMRZNUTO: u HR/BS ima i doslovno znacenje (veza, strana, red, kretanje); zamjena kvari recenicu
+    # (r"\bi pored toga\b", r"i unatoč tome"),
+    (r"\bkao i obi[čc]no\b", r"kao obično"),
+    (r"\bs pravom\b", r"opravdano"),
+    (r"\bbez ikakve sumnje\b", r"nesumnjivo"),
+    (r"\bna sve na[čc]ine\b", r"svim sredstvima"),
+]

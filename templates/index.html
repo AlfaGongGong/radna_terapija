@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>BOOKLYFI ⚡ Turbo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" /></noscript>
+    <link rel="manifest" href="/static/manifest.json" />
+    <meta name="theme-color" content="#070b14" />
+    <link rel="stylesheet" href="/static/css/style.css?v=20261225a" />
+    <link rel="stylesheet" href="/static/css/design.css?v=20261224a" />
+</head>
+<body data-view="rad">
+    <a href="#app" class="skip-link">Preskoči na sadržaj</a>
+    <div id="toast-container" aria-live="polite"></div>
+
+    <!-- ═══════════════════ DOWNLOAD MODAL ═══════════════════ -->
+    <div class="modal-overlay" id="download-modal" role="dialog" aria-modal="true" aria-labelledby="download-modal-title">
+        <div class="modal modal-friendly">
+            <div class="modal-icon">📥</div>
+            <div class="modal-title" id="download-modal-title">Preuzmi djelimičan prijevod?</div>
+            <div class="modal-body" id="modal-body-text">
+                Obrada još nije gotova. Preuzet ćeš ono što je do sada završeno — ostatak knjige ostaje na originalnom jeziku.
+            </div>
+            <div class="modal-pct-bar">
+                <div class="modal-pct-fill" id="modal-pct-fill" style="width: 0%"></div>
+            </div>
+            <div class="modal-pct-label" id="modal-pct-label">0% završeno</div>
+            <div class="modal-actions">
+                <button class="btn btn-sm" id="btn-close-download-modal">⏳ Sačekaj kraj</button>
+                <button class="btn btn-sm btn-success" id="btn-confirm-download-live">⬇ Preuzmi što ima</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════ REPORT MODAL (U3) ═══════════════════ -->
+    <div class="modal-overlay" id="report-modal" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+        <div class="modal modal-friendly">
+            <div class="modal-icon">🎉</div>
+            <div class="modal-title" id="report-modal-title">Obrada završena!</div>
+            <div class="modal-body" id="report-body">
+                <div class="report-row"><span>Knjiga</span><b id="report-book">—</b></div>
+                <div class="report-row"><span>Trajanje</span><b id="report-duration">—</b></div>
+                <div class="report-row"><span>Blokova obrađeno</span><b id="report-blocks">—</b></div>
+                <div class="report-section-title">📊 Kvalitet</div>
+                <div class="report-row"><span>Prosečna ocena</span><b id="report-avg">—</b></div>
+                <div class="report-grade-grid">
+                    <div class="report-grade-item excellent"><b id="report-excellent">0</b><span>🌟 Odlično</span></div>
+                    <div class="report-grade-item good"><b id="report-good">0</b><span>✅ Dobro</span></div>
+                    <div class="report-grade-item poor"><b id="report-poor">0</b><span>⚠ Retro</span></div>
+                    <div class="report-grade-item critical"><b id="report-critical">0</b><span>🔴 Kritično</span></div>
+                </div>
+                <div class="report-section-title">🎯 Metrike</div>
+                <div class="report-metrics-row">
+                    <span class="report-metric ok">OK <b id="report-ok">0</b></span>
+                    <span class="report-metric review">REVIEW <b id="report-review">0</b></span>
+                    <span class="report-metric reject">REJECT <b id="report-reject">0</b></span>
+                    <span class="report-metric trunc">TRUNC <b id="report-trunc">0</b></span>
+                </div>
+                <div class="report-section-title">📄 Izlaz</div>
+                <div class="report-output-path" id="report-output-path">—</div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-sm" id="report-close">Zatvori</button>
+                <button class="btn btn-sm btn-success" id="report-download">⬇ Preuzmi EPUB</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════ PRE-FLIGHT MODAL (U1) ═══════════════════ -->
+    <div class="modal-overlay" id="preflight-modal" role="dialog" aria-modal="true" aria-labelledby="preflight-modal-title">
+        <div class="modal modal-friendly">
+            <div class="modal-icon">🚀</div>
+            <div class="modal-title" id="preflight-modal-title">Prije pokretanja</div>
+            <div class="modal-body" id="preflight-body">
+                <div class="preflight-row"><span>Knjiga</span><b id="preflight-book">—</b></div>
+                <div class="preflight-row"><span>Mod</span><b id="preflight-mode">—</b></div>
+                <div class="preflight-row"><span>Fajlova</span><b id="preflight-files">—</b></div>
+                <div class="preflight-row"><span>Blokova</span><b id="preflight-blocks">—</b></div>
+                <div class="preflight-row" style="display:none"><span>AI poziva (proc.)</span><b id="preflight-calls">—</b></div>
+                <div class="preflight-row" style="display:none"><span>Proc. vreme</span><b id="preflight-eta">—</b></div>
+                <div class="preflight-row"><span>Aktivni ključevi</span><b id="preflight-keys">—</b></div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-sm" id="preflight-cancel">✕ Odustani</button>
+                <button class="btn btn-sm btn-primary" id="preflight-start">🚀 Pokreni</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════ CONFIRM MODAL (F) ═══════════════════ -->
+    <div class="modal-overlay" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+        <div class="modal modal-friendly">
+            <div class="modal-icon" id="confirm-icon">⚠️</div>
+            <div class="modal-title" id="confirm-title">Potvrda</div>
+            <div class="modal-body" id="confirm-body">Jeste li sigurni?</div>
+            <div class="modal-actions">
+                <button class="btn btn-sm" id="confirm-no">✕ Odustani</button>
+                <button class="btn btn-sm btn-danger" id="confirm-yes">✓ Potvrdi</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="app">
+        <!-- ═══════════════════ HEADER ═══════════════════ -->
+        <header class="app-header">
+            <div class="brand">
+                <img src="/static/img/logo.png" alt="Booklyfi logo" class="brand-logo" id="brand-logo" width="42" height="42" />
+                <div class="brand-text">
+                    <h1 class="brand-title" id="brand-title">BOOKLYFI</h1>
+                    <span class="brand-tag">TURBO V10</span>
+                </div>
+            </div>
+            <div class="header-controls">
+                <div class="status-badge">
+                    <span class="dot dot-idle" id="status-dot"></span>
+                    <span id="status-text" class="status-text" aria-live="polite" aria-atomic="true">SPREMAN</span>
+                </div>
+                <div id="quality-live-badge" class="ql-badge">
+                    <div class="ql-ring" data-val="—" style="--ql-pct: 0%"></div>
+                    <div class="ql-text">
+                        <span class="ql-score-main">—</span>
+                        <span class="ql-score-sub">—</span>
+                    </div>
+                </div>
+                <button class="btn-icon" id="theme-btn" title="Promijeni temu" aria-label="Promijeni temu">🌙</button>
+                <button class="btn-icon" id="btn-show-setup" title="Postavke" aria-label="Otvori postavke">⚙</button>
+            </div>
+            <div class="view-title" id="view-title" aria-live="polite">Rad</div>
+        </header>
+
+        <!-- ═══════════════════ SETUP ═══════════════════ -->
+        <section id="setup-panel">
+            <!-- Wizard progres -->
+            <div class="wizard-steps">
+                <div class="wizard-step active" id="step-1">
+                    <span class="wizard-step-num">1</span>
+                    <span class="wizard-step-label">Odabir knjige</span>
+                </div>
+                <div class="wizard-step-connector"></div>
+                <div class="wizard-step" id="step-2">
+                    <span class="wizard-step-num">2</span>
+                    <span class="wizard-step-label">Pokretanje</span>
+                </div>
+            </div>
+
+            <!-- KORAK 1 -->
+            <div id="wizard-page-1">
+                <div class="card">
+                    <div class="card-title">📚 Učitaj knjigu</div>
+                    <p class="card-desc">Odaberi EPUB, MOBI ili PDF fajl s telefona</p>
+                    <div class="upload-zone" id="upload-zone">
+                        <div class="upload-icon">📖</div>
+                        <div class="upload-label">Klikni ili prevuci fajl ovdje</div>
+                        <div class="upload-sub">.epub, .mobi ili .pdf</div>
+                        <input type="file" id="file-input" aria-label="Odaberi knjigu (EPUB, MOBI ili PDF)" accept=".epub,.mobi,.pdf" />
+                    </div>
+                    <div id="upload-status" class="upload-status"></div>
+                    <div id="guide-after-upload" class="guide-banner hidden">
+                        <div class="guide-icon">✅</div>
+                        <div class="guide-text">
+                            <div class="guide-title">Knjiga je učitana!</div>
+                            <div class="guide-sub">Klikni "Dalje" da pokreneš prijevod.</div>
+                        </div>
+                        
+                    </div>
+                    <div class="wizard-nav">
+                        <div></div>
+                        <button class="btn btn-primary" id="btn-wizard-next">Dalje →</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KORAK 2 -->
+            <div id="wizard-page-2" class="hidden">
+                <div class="card">
+                    <div class="card-title">⚙ Pokreni obradu</div>
+
+                    <div id="selected-book-info" class="selected-book">
+                        <span class="sb-icon">📘</span>
+                        <span id="selected-book-name" class="sb-name">—</span>
+                        <button class="btn btn-sm sb-change" id="btn-wizard-back">Promijeni</button>
+                    </div>
+
+                    <label class="checkbox-row hidden" style="display:none">
+                        <input type="checkbox" id="auto-stil" checked>
+                        <span>✨ Automatski stiliziraj nakon prevoda</span>
+                    </label>
+
+                    <button class="btn btn-launch" id="btn-start">🚀 Pokreni</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════════════ DASHBOARD ═══════════════════ -->
+        <section id="dashboard-panel" class="hidden">
+            <!-- Download strip (kad je gotovo) -->
+            <div class="download-strip hidden" id="download-strip">
+                <div class="download-strip-icon">✅</div>
+                <div class="download-strip-info">
+                    <div class="download-strip-title" id="download-strip-title">Prijevod završen!</div>
+                    <div class="download-strip-subtitle" id="download-strip-subtitle">EPUB je spreman za preuzimanje</div>
+                    <div class="progress-track" id="download-strip-progress" style="display:none; margin-top:8px">
+                        <div class="progress-fill" id="progress-bar" style="width: 0%"></div>
+                    </div>
+                    <div class="progress-meta" id="download-strip-meta" style="display:none">
+                        <span id="progress-pct-text">Završeno: 0%</span>
+                        <span id="progress-eta">ETA: --:--:--</span>
+                    </div>
+                </div>
+                <div class="download-strip-btns">
+                    <a class="btn btn-success btn-sm" href="/api/download" id="btn-download-final">⬇ EPUB</a>
+                </div>
+            </div>
+
+            <!-- Knjiga kontekst -->
+            <div class="card card-kontekst">
+                <div class="kontekst-grid">
+                    <div class="kontekst-row">
+                        <span class="k-icon">📖</span>
+                        <span class="k-value k-knjiga" id="kk-knjiga">—</span>
+                    </div>
+                    <div class="kontekst-row">
+                        <span class="k-icon">📄</span>
+                        <span class="k-value k-fajl" id="kk-fajl">—</span>
+                    </div>
+                    <div class="kontekst-row">
+                        <span class="k-icon">⚙</span>
+                        <span class="k-value k-faza" id="kk-faza">—</span>
+                        <span class="k-detalj" id="kk-faza-detalj"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Napredak -->
+            <div class="card">
+                <div class="card-title">📊 Napredak obrade</div>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-label">Motor</div>
+                        <div class="stat-value" id="stat-engine">---</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Fajl</div>
+                        <div class="stat-value" id="stat-file">---</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Obrađeno</div>
+                        <div class="stat-value" id="stat-ok">0 / 0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Preskočeno</div>
+                        <div class="stat-value" id="stat-skipped">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Aktivni ključevi</div>
+                        <div class="stat-value" id="stat-fleet-active">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Kvalitet</div>
+                        <div class="stat-value" id="stat-avg-quality" style="color: var(--accent-2)">—</div>
+                    </div>
+                </div>
+                <div class="preview-separator"></div>
+                <div class="live-preview-grid" id="live-preview-block" style="display: none">
+                    <div class="preview-box" id="preview-en-box">
+                        <div class="preview-box-label" id="preview-en-label">🇬🇧 Original</div>
+                        <div class="preview-box-text" id="preview-en">—</div>
+                    </div>
+                    <div class="preview-box">
+                        <div class="preview-box-label">🇧🇦 Prijevod</div>
+                        <div class="preview-box-text" id="preview-hr">—</div>
+                    </div>
+                </div>
+                <div class="control-bar">
+                    <button class="btn btn-sm" id="btn-pause">⏸ Pauziraj</button>
+                    <button class="btn btn-sm hidden" id="btn-resume">▶ Nastavi</button>
+                    <button class="btn btn-sm" id="btn-reset">🔄 Resetuj</button>
+                    <button class="btn btn-sm btn-danger" id="btn-stop">⏹ Zaustavi</button>
+                    <button class="btn btn-sm btn-outline u-ml-auto" id="btn-show-setup-dashboard">⚙ Postavi novo</button>
+                </div>
+            </div>
+</section>
+
+        <!-- ═══════════════════ TABS ═══════════════════ -->
+        <div class="card card-tabs">
+            <nav class="tab-nav" role="tablist" aria-label="Glavni tabovi">
+                <button class="tab-btn active" role="tab" aria-controls="tab-quality" aria-selected="true" data-tab="tab-quality" data-group="kvaliteta">🎯 Kvaliteta <span class="badge badge-amber hidden" id="quality-badge">0</span></button>
+                <button class="tab-btn" role="tab" aria-controls="tab-epub" aria-selected="false" data-tab="tab-epub" data-group="knjiga">👁 Pregled</button>
+                <button class="tab-btn" role="tab" aria-controls="tab-review" aria-selected="false" data-tab="tab-review" data-group="knjiga">✏️ Revizija</button>
+                <button class="tab-btn" role="tab" aria-controls="tab-history" aria-selected="false" data-tab="tab-history" data-group="knjiga">📚 Povijest</button>
+                <button class="tab-btn" role="tab" aria-controls="panel-stil" aria-selected="false" data-tab="panel-stil" data-group="alati" id="tab-btn-stil">✨ Stil</button>
+                <button class="tab-btn" role="tab" aria-controls="tab-expert" aria-selected="false" data-tab="tab-expert" data-group="alati" aria-label="Stručnjak — API ključevi i dijagnostika">🔬 Stručnjak</button>
+                <button class="tab-btn" role="tab" aria-controls="tab-monitor" aria-selected="false" data-tab="tab-monitor" data-group="alati" id="tab-btn-monitor" aria-label="Monitor — live audit i dnevnik">📊 Monitor</button>
+            </nav>
+
+            <!-- ═══ TAB: QUALITY ═══ -->
+            <div role="tabpanel" class="tab-panel active" id="tab-quality">
+                <a href="/revizija" target="_blank" class="link-revizija">🃏 Kartice teških grešaka (Revizija)</a>
+                <div id="quality-loading" class="tab-empty">
+                    Nema podataka. Pokreni obradu da se generišu quality scores.
+                </div>
+                <div id="quality-content" class="hidden">
+                    <div id="qs-relektura-banner" class="banner-relektura" style="display:none">
+                        <span id="qs-relektura-status-icon">🔄</span>
+                        <span id="qs-relektura-label">Relektura u toku…</span>
+                        <span id="qs-relektura-avg">—/10</span>
+                        <span id="qs-relektura-count">0 blokova završeno</span>
+                    </div>
+
+                    <div id="qs-grade-display" class="qs-grade excellent">
+                        <span id="qs-grade-emoji">🌟</span>
+                        <span id="qs-grade-text">Odlično — prijevod je spreman za štampu</span>
+                        <span id="qs-grade-score"></span>
+                    </div>
+
+                    <div class="quality-header">
+                        <div id="qs-avg-ring" class="qs-avg-ring" data-val="—" style="--ring-pct: 0%"></div>
+                        <div class="quality-avg-info">
+                            <div class="quality-avg-label">PROSJEČNA OCJENA</div>
+                            <div class="quality-avg-value" id="qs-avg-big">—</div>
+                            <div class="quality-avg-sub" id="qs-total-label">— blokova ocijenjeno</div>
+                        </div>
+                        <div class="quality-actions">
+                            <button class="btn btn-sm" id="btn-refresh-quality">🔄 Osvježi</button>
+                            <button id="btn-send-marked" class="btn btn-sm btn-warning hidden">🔧 Relektura označenih</button>
+                        </div>
+                    </div>
+
+                    <div class="quality-summary-grid">
+                        <div class="qs-box qs-excellent">
+                            <div class="qs-box-val" id="qs-excellent">0</div>
+                            <div class="qs-box-label">🌟 Odlično<br />≥ 8.5</div>
+                        </div>
+                        <div class="qs-box qs-good">
+                            <div class="qs-box-val" id="qs-good">0</div>
+                            <div class="qs-box-label">✅ Dobro<br />8.0–8.5</div>
+                        </div>
+                        <div class="qs-box qs-poor qs-box-clickable" id="qs-box-poor" title="Klikni da označiš sve blokove koji trebaju retro">
+                            <div class="qs-box-val" id="qs-poor">0</div>
+                            <div class="qs-box-label">⚠ Treba retro<br />4.0–8.0</div>
+                            <div class="qs-box-hint">↗ Označi sve</div>
+                        </div>
+                        <div class="qs-box qs-critical qs-box-clickable" id="qs-box-critical" title="Klikni da označiš sve kritične blokove">
+                            <div class="qs-box-val" id="qs-critical">0</div>
+                            <div class="qs-box-label">🔴 Kritično<br />&lt; 4.0</div>
+                            <div class="qs-box-hint">↗ Označi sve</div>
+                        </div>
+                    </div>
+
+                    <!-- Selection bar — selekcija po bojama/statusu -->
+                    <div class="quality-select-bar" id="qs-select-bar">
+                        <span class="qs-sel-label">Selektuj:</span>
+                        <button class="btn btn-sm" data-select="all" onclick="window._qsSelect && window._qsSelect('all')" title="Svi blokovi">⊕ Sve</button>
+                        <button class="btn btn-sm btn-tone-emerald" data-select="excellent" onclick="window._qsSelect && window._qsSelect('excellent')" title="Score ≥ 8.5">🌟 Odlično</button>
+                        <button class="btn btn-sm btn-tone-accent2" data-select="good" onclick="window._qsSelect && window._qsSelect('good')" title="Score 8.0-8.5">✅ Dobro</button>
+                        <button class="btn btn-sm btn-tone-amber" data-select="poor" onclick="window._qsSelect && window._qsSelect('poor')" title="Score 4.0-8.0">⚠ Loše</button>
+                        <button class="btn btn-sm btn-tone-rose" data-select="critical" onclick="window._qsSelect && window._qsSelect('critical')" title="Score < 4.0">🔴 Kritično</button>
+                        <button class="btn btn-sm btn-tone-violet" data-select="human_review" onclick="window._qsSelect && window._qsSelect('human_review')" title="Blokovi iz human_review.json">👤 Human Review</button>
+                        <button class="btn btn-sm btn-outline u-ml-auto" data-select="clear" onclick="window._qsSelect && window._qsSelect('clear')" title="Poništi selekciju">✕ Poništi</button>
+                    </div>
+
+                    <!-- F3d: deterministicke metrike (quality_metrics.json) -->
+                    <div class="quality-metrics-grid" id="qs-metrics-grid" style="display:none">
+                        <div class="qs-metric-box qs-metric-ok">
+                            <div class="qs-metric-val" id="qs-metric-ok">0</div>
+                            <div class="qs-metric-label">OK</div>
+                        </div>
+                        <div class="qs-metric-box qs-metric-review">
+                            <div class="qs-metric-val" id="qs-metric-review">0</div>
+                            <div class="qs-metric-label">REVIEW</div>
+                        </div>
+                        <div class="qs-metric-box qs-metric-reject">
+                            <div class="qs-metric-val" id="qs-metric-reject">0</div>
+                            <div class="qs-metric-label">REJECT</div>
+                        </div>
+                        <div class="qs-metric-box qs-metric-truncated">
+                            <div class="qs-metric-val" id="qs-metric-truncated">0</div>
+                            <div class="qs-metric-label">TRUNCATED</div>
+                        </div>
+                    </div>
+
+                    <div id="qs-refix-bar" class="banner-refix" style="display:none">
+                        <span id="qs-refix-info">0 blokova označeno</span>
+                        <button class="btn btn-sm btn-tone-rose" onclick="selectBadBlocks('critical')">🔴 + Kritični</button>
+                        <button class="btn btn-sm" onclick="clearMarkedBlocks()">✕ Poništi</button>
+                        <button class="btn btn-sm btn-warning" onclick="sendMarkedForRefix()">🔧 Pošalji na relekturu</button>
+                    </div>
+
+                    <div class="quality-progress">
+                        <div class="quality-progress-head">
+                            <span>Blokovi spremni za štampu</span>
+                            <span id="qs-print-ready-pct">0%</span>
+                        </div>
+                        <div class="progress-track progress-track-sm">
+                            <div class="progress-fill" id="qs-print-ready-bar" style="width: 0%; background: linear-gradient(90deg, var(--emerald), var(--accent-2));"></div>
+                        </div>
+                    </div>
+
+                    <div class="quality-section-head">Pregled po poglavljima</div>
+                    <div id="qs-files-container"></div>
+                </div>
+            </div>
+
+            <!-- ═══ TAB: HISTORY ═══ -->
+            <div role="tabpanel" class="tab-panel" id="tab-history">
+                <div id="history-controls" class="history-controls hidden">
+                    <label class="history-select-all-wrap">
+                        <input type="checkbox" id="history-select-all" aria-label="Odaberi sve u povijesti" />
+                        <span>Označi sve</span>
+                    </label>
+                    <span id="history-selected-count" class="history-selected-count">0 zapisa</span>
+                    <button class="btn btn-sm btn-danger" id="btn-history-delete-selected" type="button" disabled>🗑 Obriši označeno</button>
+                </div>
+                <div id="history-empty" class="tab-empty">
+                    Historija prijevoda će se prikazati ovdje. Svaki završeni prijevod se čuva automatski.
+                </div>
+                <div id="qa-flags-section" class="qa-flags-section">
+                    <div class="qa-flags-head">
+                        <h4>⚠ QA Flags (ocjena &lt; 9.5)</h4>
+                        <button class="btn btn-sm" id="btn-load-qa-flags" type="button">Osvježi</button>
+                    </div>
+                    <div id="qa-flags-empty" class="qa-flags-empty">Nema QA flagova. Klikni Osvježi.</div>
+                    <div id="qa-flags-list"></div>
+                </div>
+                <div id="history-list"></div>
+            </div>
+
+            <!-- ═══ TAB: EPUB PREVIEW ═══ -->
+            <div role="tabpanel" class="tab-panel" id="tab-epub">
+                <div id="epub-no-content" class="tab-empty">
+                    <div class="u-empty-icon">📖</div>
+                    <div>Pregled prevedenog EPUB-a bit će dostupan nakon završetka obrade.</div>
+                    <div class="u-empty-hint">
+                        Možeš i preuzeti EPUB i otvoriti ga u svom readeru.
+                    </div>
+                </div>
+                <div id="epub-reader-wrap" class="hidden">
+                    <div class="epub-reader-toolbar">
+                        <span id="epub-chapter-label">—</span>
+                        <button class="btn btn-sm" id="btn-reload-epub" title="Osvježi poglavlje">🔄 Osvježi</button>
+                        <button class="btn btn-sm hidden" id="btn-prev-chapter">◀</button>
+                        <button class="btn btn-sm hidden" id="btn-next-chapter">▶</button>
+                    </div>
+                    <div id="epub-content"></div>
+                </div>
+            </div>
+
+            <!-- ═══ TAB: REVIEW (novi) ═══ -->
+            <div role="tabpanel" class="tab-panel" id="tab-review">
+                <div id="review-empty-banner" class="tab-empty">
+                    Odaberi blok iz Kvaliteta ili Historije da ga revidiraš.
+                </div>
+                <div id="review-legend" class="review-legend hidden">
+                    <span class="rl-item rl-en">EN</span>
+                    <span class="rl-item rl-kalk">Kalk</span>
+                    <span class="rl-item rl-gram">Gram.</span>
+                </div>
+                <div class="review-header">
+                    <span id="review-filename" class="review-filename">—</span>
+                    <span id="review-hint-count" class="review-hint"></span>
+                </div>
+                <div class="review-toolbar">
+                    <button id="review-save-btn" class="btn btn-primary" onclick="sacuvajTrenutniChunk()" disabled>💾 Sačuvaj izmjenu</button>
+                    <button id="review-delete-btn" class="btn btn-danger" onclick="obrisiTrenutniChunk()" disabled>🗑️ Obriši (AI re-obrada)</button>
+                    <span id="review-score-badge" class="review-score"></span>
+                </div>
+                <div class="review-editor-wrap">
+                    <div id="hl-highlights" class="hl-highlights"></div>
+                    <textarea id="review-text" aria-label="Tekst bloka" class="review-text" spellcheck="false" placeholder="Tekst bloka..."></textarea>
+                </div>
+                <div id="hl-stats-bar" class="hl-stats-bar"></div>
+                <div class="review-multi-bar">
+                    <span id="review-multi-count">0 označeno</span>
+                    <span id="review-multi-count2" class="hidden">0</span>
+                </div>
+                <div id="review-preview-panel" class="review-preview-panel hidden"></div>
+            </div>
+
+            <!-- ═══ TAB: EXPERT ═══ -->
+            <div role="tabpanel" class="tab-panel" id="tab-expert">
+                <div class="expert-stack">
+                    <details class="expert-section-details" open>
+                        <summary class="expert-section-summary">
+                            <span class="expert-summary-main">
+                                <span>🛡 Fleet — detalji po provajderu</span>
+                                <span id="expert-fleet-health-badge" class="ql-badge expert-fleet-health-badge" title="Ukupno zdravlje kompletne flote">
+                                    <div class="ql-ring" data-val="—" style="--ql-pct: 0%"></div>
+                                    <div class="ql-text">
+                                        <span class="ql-score-main">—</span>
+                                        <span class="ql-score-sub">zdravlje flote</span>
+                                    </div>
+                                </span>
+                            </span>
+                            <span class="expert-section-chevron">▾</span>
+                        </summary>
+                        <div id="expert-fleet-container" class="expert-fleet-container">
+                            <div class="tab-empty">Učitavam fleet...</div>
+                        </div>
+                    </details>
+
+                    <div class="expert-section">
+                        <div class="expert-section-title">📋 Sistemski dnevnik</div>
+                        <div class="audit-filter-bar" id="audit-filter-bar">
+                            <span class="audit-filter-label">Filter:</span>
+                            <button class="audit-filter-chip active" data-filter="all">Sve</button>
+                            <button class="audit-filter-chip" data-filter="log-system">SYS</button>
+                            <button class="audit-filter-chip" data-filter="log-tech">NET</button>
+                            <button class="audit-filter-chip" data-filter="log-success">OK</button>
+                            <button class="audit-filter-chip" data-filter="log-warning">UPOZ</button>
+                            <button class="audit-filter-chip" data-filter="log-critical">GREŠKA</button>
+                        </div>
+                        <div class="audit-log" id="audit-log">
+                            <span class="u-tx3">Sistem spreman.</span>
+                        </div>
+                        <div id="audit-scroll-indicator">
+                            <span>⏸ Autoscroll pauziran</span>
+                            <button id="btn-audit-resume" class="btn-audit-resume">↓ Na kraj</button>
+                        </div>
+                    </div>
+
+                    <div class="expert-section">
+                        <div class="expert-section-title">🔑 API ključevi</div>
+                        <div class="keys-add-form">
+                            <select id="key-provider-select" aria-label="Provajder API ključa">
+                                <option value="">— Odaberi provajdera —</option>
+                                <option value="GEMINI">♊ GEMINI</option>
+                                <option value="NVIDIA">🟩 NVIDIA NIM</option>
+                                <option value="CLOUDFLARE">🟧 Cloudflare AI</option>
+                                <option value="GEMMA">🔷 GEMMA</option>
+                                <option value="GROQ">⚡ GROQ</option>
+                                <option value="CEREBRAS">🔬 CEREBRAS</option>
+                                <option value="MISTRAL">💫 MISTRAL</option>
+                                <option value="SAMBANOVA">🧠 SAMBANOVA</option>
+                                <option value="OPENROUTER">🔀 OPENROUTER</option>
+                                <option value="COHERE">🌐 COHERE</option>
+                                <option value="TOGETHER">🤝 TOGETHER</option>
+                                <option value="FIREWORKS">🎆 FIREWORKS</option>
+                                <option value="CHUTES">🪣 CHUTES</option>
+                                <option value="HUGGINGFACE">🤗 HUGGINGFACE</option>
+                                <option value="KLUSTER">🔗 KLUSTER</option>
+                                <option value="GITHUB">🐙 GITHUB</option>
+                            </select>
+                            <input type="password" id="key-value-input" aria-label="API ključ" placeholder="Upiši API ključ" class="key-input" />
+                            <button class="btn btn-primary btn-sm" id="btn-add-key">➕ Dodaj</button>
+                        </div>
+                        <div id="keys-list-container" class="keys-cards-container">
+                            <div class="tab-empty">Odaberi provajdera da vidiš ključeve.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══ TAB: STIL ═══ -->
+            <div role="tabpanel" class="tab-panel" id="panel-stil">
+                <div class="section-header">
+                    <h2 class="section-title">✨ Premium Stil — Stara knjižara</h2>
+                    <span class="section-subtitle">Primjeni izdavački potpis na prevedenu knjigu</span>
+                </div>
+
+                <div class="st-preview-card">
+                    <div class="st-preview-title">📖 Pregled estetike</div>
+                    <div class="st-book-preview">
+                        <div class="st-dropcap-demo">T</div>
+                        <div class="st-lorem-lines">
+                            <div class="st-lorem-line"></div>
+                            <div class="st-lorem-line"></div>
+                            <div class="st-lorem-line"></div>
+                            <div class="st-lorem-line"></div>
+                        </div>
+                        <div class="st-ornament-demo">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 28" width="200" height="28">
+                                <g fill="none" stroke="#8B6914" stroke-width="1">
+                                    <line x1="0" y1="14" x2="80" y2="14" opacity="0.6"/>
+                                    <line x1="120" y1="14" x2="200" y2="14" opacity="0.6"/>
+                                    <path d="M 85 14 Q 90 6 100 14 Q 110 22 115 14" stroke-width="1.5"/>
+                                    <circle cx="100" cy="14" r="2.5" fill="#8B6914" opacity="0.7"/>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nr-card">
+                    <div class="upload-zone" id="st-upload-zone">
+                        <div class="upload-icon">📖</div>
+                        <div class="upload-label">Učitaj knjigu (bilo gdje s telefona)</div>
+                        <div class="upload-sub">.epub, .mobi ili .pdf</div>
+                        <input type="file" id="st-file-input" aria-label="Odaberi knjigu za stil" accept=".epub,.mobi,.pdf" />
+                    </div>
+                    <div id="st-upload-status" class="upload-status"></div>
+                    <div class="nr-row" id="st-selected-row" style="display:none">
+                        <label class="nr-label">Odabrano</label>
+                        <span class="nr-badge nr-badge-ok" id="st-selected-book"></span>
+                    </div>
+                </div>
+
+                <div class="nr-card">
+                    <div class="nr-label">Opcije</div>
+                    <div class="st-options-grid">
+                        <label class="st-option">
+                            <input type="checkbox" id="st-opt-dropcaps" checked>
+                            <span class="st-option-icon">🔤</span>
+                            <span class="st-option-label">Dropcap inicijali</span>
+                        </label>
+                        <label class="st-option">
+                            <input type="checkbox" id="st-opt-ornaments" checked>
+                            <span class="st-option-icon">🌿</span>
+                            <span class="st-option-label">Ornamenti</span>
+                        </label>
+                        <label class="st-option">
+                            <input type="checkbox" id="st-opt-toc" checked>
+                            <span class="st-option-icon">📋</span>
+                            <span class="st-option-label">Sadržaj (TOC)</span>
+                        </label>
+                        <label class="st-option">
+                            <input type="checkbox" id="st-opt-ai-toc" checked>
+                            <span class="st-option-icon">🤖</span>
+                            <span class="st-option-label">AI naslovi pogl.</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="nr-card nr-actions-card">
+                    <div class="nr-actions-row">
+                        <button class="btn-gold" id="st-btn-style" disabled>
+                            <span>✨</span>
+                            <span>Primijeni stil</span>
+                        </button>
+                    </div>
+                    <div class="nr-status-row" id="st-status-row" style="display:none">
+                        <span class="dot dot-active" id="st-status-dot"></span>
+                        <span id="st-status-text" class="nr-status-text">Stilizacija u toku...</span>
+                    </div>
+                </div>
+
+                <div class="st-result-card" id="st-result-card" style="display:none">
+                    <div class="st-result-row">
+                        <div class="st-result-info">
+                            <div>📚 Poglavlja: <strong id="st-stat-chapters">—</strong></div>
+                            <div>🔤 Dropcaps: <strong id="st-stat-dropcaps">—</strong></div>
+                            <div>📋 TOC: <strong id="st-stat-toc">—</strong></div>
+                        </div>
+                    </div>
+                    <div class="st-download-row">
+                        <a class="btn-gold" id="st-btn-download-epub" href="#" download style="display:none">⬇ Preuzmi EPUB</a>
+                        <a class="btn-gold" id="st-btn-download-css" href="#" download style="display:none">📱 Moon+ CSS</a>
+                    </div>
+                </div>
+
+                <div class="nr-card nr-log-card" id="st-log-card" style="display:none">
+                    <div class="nr-log-header">
+                        <span class="nr-log-title">Log</span>
+                        <button class="btn btn-sm nr-log-clear" id="st-btn-clear-log">× Očisti</button>
+                    </div>
+                    <details class="log-details"><summary>Prikaži log</summary><div class="audit-log" id="st-audit-log"></div></details>
+                </div>
+            </div>
+
+            <!-- ═══ TAB: MONITOR ═══ -->
+            <div role="tabpanel" class="tab-panel" id="tab-monitor">
+                <div class="card monitor-head">
+                    <div>
+                        <span class="mon-label">UTC</span>
+                        <span id="mon-utc" class="mon-value">--:--:--</span>
+                        <span class="mon-label u-ml-12">reset dnevne kvote (ponoć Pacific) za</span>
+                        <span id="mon-reset" class="mon-value">--</span>
+                    </div>
+                    <div>
+                        <label class="mon-auto">
+                            <input type="checkbox" id="mon-auto" checked> auto-refresh 5s
+                        </label>
+                        <button class="btn btn-sm u-ml-8" id="mon-refresh">↻ Osvježi</button>
+                    </div>
+                </div>
+                <div id="mon-body"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════ INLINE SCRIPTS ═══════════════════ -->
+    <script>
+    (function() {
+        const btn = document.getElementById('btn-load-qa-flags');
+        if (!btn) return;
+        btn.addEventListener('click', async () => {
+            const list = document.getElementById('qa-flags-list');
+            const empty = document.getElementById('qa-flags-empty');
+            list.innerHTML = '';
+            empty.textContent = 'Učitavam...';
+            try {
+                const r = await fetch('/api/qa_flags');
+                const d = await r.json();
+                if (!d.ok || !d.flags || d.flags.length === 0) {
+                    empty.textContent = 'Nema QA flagova.';
+                    return;
+                }
+                empty.textContent = '';
+                for (const red of d.flags) {
+                    const f = {};
+                    for (const k in red) f[k] = red[k] === null ? null : escapeHtml(red[k]);
+                    const div = document.createElement('div');
+                    div.className = 'qa-flag-item';
+                    div.innerHTML = '<div class="qa-flag-head">' +
+                        '<strong>' + f.knjiga + '</strong> / ' + f.blok + ' — ocjena: ' + (f.ocjena !== null ? f.ocjena : '?') + '</div>' +
+                        '<div class="qa-flag-reason">' + (f.razlog || '') + '</div>' +
+                        '<textarea class="qa-flag-textarea" id="qa-edit-' + f.blok + '">' + (f.tekst || '').replace(/</g, '&lt;') + '</textarea>' +
+                        '<button class="btn btn-sm qa-flag-save" data-knjiga="' + f.knjiga + '" data-blok="' + f.blok + '">Sačuvaj</button>';
+                    list.appendChild(div);
+                }
+                list.querySelectorAll('.qa-flag-save').forEach(b => {
+                    b.addEventListener('click', async () => {
+                        const knjiga = b.dataset.knjiga;
+                        const blok = b.dataset.blok;
+                        const tekst = document.getElementById('qa-edit-' + blok).value;
+                        b.textContent = 'Spremam...';
+                        b.disabled = true;
+                        try {
+                            const r = await fetch('/api/qa_flags/save', {
+                                method: 'POST',
+                                headers: {'Content-Type': 'application/json'},
+                                body: JSON.stringify({knjiga, blok, tekst})
+                            });
+                            const d = await r.json();
+                            if (d.ok) {
+                                b.textContent = '✓ Sačuvano';
+                                b.classList.add('saved');
+                            } else {
+                                b.textContent = '✗ ' + (d.greska || 'Greška');
+                            }
+                        } catch (e) {
+                            b.textContent = '✗ ' + e.message;
+                        }
+                    });
+                });
+            } catch (e) {
+                empty.textContent = 'Greška: ' + e.message;
+            }
+        });
+    })();
+    </script>
+
+    <script src="/static/js/main.js?v=20261225a"></script>
+    <script src="/static/js/heatmap.js?v=20261224d"></script>
+    <script src="/static/js/blokovi.js?v=20261226a"></script>
+    <script src="/static/js/ui/fleet.js?v=1791803042"></script>
+    <script src="/static/js/ui/views.js?v=20261224a"></script>
+    <script src="/static/js/ui/dashboard.js?v=20261116e"></script>
+<nav id="bottom-nav" class="bottom-nav" aria-label="Pogledi">
+    <button type="button" class="bn-btn active" data-view="rad" aria-current="page"><span class="bn-ico" aria-hidden="true">▶</span><span class="bn-lbl">Rad</span></button>
+    <button type="button" class="bn-btn" data-view="kvaliteta"><span class="bn-ico" aria-hidden="true">🎯</span><span class="bn-lbl">Kvaliteta</span></button>
+    <button type="button" class="bn-btn" data-view="knjiga"><span class="bn-ico" aria-hidden="true">📖</span><span class="bn-lbl">Knjiga</span></button>
+    <button type="button" class="bn-btn" data-view="alati"><span class="bn-ico" aria-hidden="true">🛠</span><span class="bn-lbl">Alati</span></button>
+</nav>
+</body>
+</html>

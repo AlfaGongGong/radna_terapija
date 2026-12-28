@@ -1,0 +1,1088 @@
+"""
+Rute za upravljanje obradom knjiga (files, start, status, modeli).
+Dio Skriptorij V12.0 sistema.
+"""
+
+from utils.file_utils import atomic_write_text, putanja_u_mapi
+import logging
+logger = logging.getLogger(__name__)
+import contextlib
+import json
+import logging
+import os
+import pathlib
+import re
+import threading
+import time
+import traceback
+from pathlib import Path
+
+from flask import Blueprint, jsonify, request
+
+from config.settings import (
+    CHECKPOINT_BASE_DIR,
+    CONFIG_PATH,
+    DOWNLOAD_DIR,
+    INPUT_DIR,
+    ORIGINALI_DIR,
+    PROJECTS_ROOT,
+    SHARED_CONTROLS,
+    SHARED_STATS,
+)
+
+bp = Blueprint("processing", __name__)
+
+# Globalno praćenje vremena za ETA računanje
+_start_time: float | None = None
+_start_pct: float = 0
+
+# ============================================================================
+# POMOĆNE FUNKCIJE
+# ============================================================================
+
+
+def _racunaj_eta() -> str:
+    """Računa preostalo vrijeme na osnovu prosječne brzine od starta."""
+    pct = SHARED_STATS.get("pct", 0)
+    if not _start_time or pct <= _start_pct or pct >= 100:
+        return "--:--:--"
+    elapsed = time.time() - _start_time
+    done_pct = pct - _start_pct
+    if done_pct <= 0:
+        return "--:--:--"
+    total_est = elapsed / (done_pct / 100.0)
+    remaining = total_est - elapsed
+    if remaining < 0:
+        return "Uskoro..."
+    h = int(remaining // 3600)
+    m = int(remaining % 3600 // 60)
+    s = int(remaining % 60)
+    return f"{h:02d}:{m:02d}:{s:02d}"
+
+
+def _get_checkpoint_count_base(book_path: Path) -> tuple[int, Path | None]:
+    """
+    Vraća (broj_checkpointa, checkpoint_dir) za datu knjigu.
+    Traži u CHECKPOINT_BASE_DIR (nova putanja).
+    """
+    clean_stem = re.sub(r"[^a-zA-Z0-9_-]", "", book_path.stem)
+    work_dir = CHECKPOINT_BASE_DIR / f"_skr_{clean_stem}"
+
+    if not work_dir.exists():
+        return 0, None
+
+    checkpoint_dir = work_dir / "checkpoints"
+    if not checkpoint_dir.exists():
+        return 0, checkpoint_dir
+
+    count = len(list(checkpoint_dir.glob("*.chk")))
+    return count, checkpoint_dir
+
+
+def _obrisi_checkpoint_i_kes(book: str) -> dict:
+    """Briše cijeli _skr_ direktorij za datu knjigu iz CHECKPOINT_BASE_DIR."""
+    from utils.checkpoint_cleaner import full_reset
+
+    stem = re.sub(r"[^a-zA-Z0-9_-]", "", Path(book).stem)
+    return full_reset(stem)
+
+
+# ============================================================================
+# API RUTE
+# ============================================================================
+
+
+@bp.route("/api/dev_models")
+def dev_models():
+    """Čita modele iz dev_api.json — vraća provajdere + V8_TURBO opciju."""
+    try:
+        with open(CONFIG_PATH) as f:
+            data = json.load(f)
+        skip = {"EPUB_BACKGROUND", "PROXIES", "PROXIES_OFF"}
+        models = ["V10_TURBO", "V8_TURBO"] + [
+            k for k in data.keys() if k.upper() not in skip
+        ]
+        return jsonify(models)
+    except Exception:
+        return jsonify(["V10_TURBO", "GEMINI", "GROQ", "CEREBRAS"])
+
+
+@bp.route("/api/preflight_info", methods=["GET"])
+def preflight_info():
+    """U1 — procena pre pokretanja: broj fajlova, blokova, aktivnih ključeva."""
+    book = request.args.get("book", "")
+    full_path = os.path.join(str(INPUT_DIR), book)
+    if not book or not os.path.exists(full_path):
+        return jsonify({"error": "Knjiga nije pronađena"}), 404
+
+    files = 0
+    blocks = 0
+    try:
+        import zipfile as _zf
+        from bs4 import BeautifulSoup as _BS
+        from core.chunking import chunk_html as _ch
+        with _zf.ZipFile(full_path) as z:
+            for n in z.namelist():
+                if not n.endswith((".html", ".xhtml")):
+                    continue
+                if "booklyfi_00" in n or "/nav" in n or "toc" in n.lower():
+                    continue
+                files += 1
+                try:
+                    html = z.read(n).decode("utf-8", "replace")
+                    soup = _BS(html, "html.parser")
+                    text = str(soup.body) if soup.body else str(soup)
+                    blocks += len(_ch(text, max_words=500))
+                except Exception:
+                    blocks += 1
+    except Exception as e:
+        logger.warning(f"preflight_info: {e}")
+
+    active_keys = 0
+    try:
+        from api.routes.processing import _fleet
+        fl = _fleet()
+        if fl:
+            active_keys = fl.get_total_active_keys()
+    except Exception:
+        try:
+            from api_fleet import get_shared_fleet  # S03/R18e-2
+            from config.settings import CONFIG_PATH
+            fl = get_shared_fleet(CONFIG_PATH)
+            active_keys = fl.get_total_active_keys() if hasattr(fl, "get_total_active_keys") else 0
+        except Exception:
+            pass
+
+    return jsonify({
+        "book": book,
+        "files": files,
+        "blocks": blocks,
+        "active_keys": active_keys,
+    })
+
+
+@bp.route("/api/debug/retro_check")
+def debug_retro_check():
+    """Privremeni endpoint — provjera da li je novi processing.py učitan."""
+    import inspect
+    import os
+
+    src = inspect.getfile(debug_retro_check)
+    mtime = os.path.getmtime(src)
+    import datetime
+
+    return jsonify(
+        {
+            "file": src,
+            "modified": datetime.datetime.fromtimestamp(mtime).strftime(
+                "%Y-%m-%d %H:%M:%S"
+            ),
+            "retro_supported": True,
+            "auto_mode_support": True,
+            "checkpoint_base": str(CHECKPOINT_BASE_DIR),
+            "version": "v3_auto_mode",
+        }
+    )
+
+
+# ============================================================================
+# PATCH v1.0 — Cache management & Review endpointi
+# ============================================================================
+
+
+@bp.route("/api/cache/clear", methods=["POST"])
+def cache_clear():
+    """
+    Briše CIJELI cache (.chk fajlove) za aktivnu knjigu.
+    POST body (opcionalno): {"book": "ime_knjige.epub"}
+    """
+    try:
+        data = request.get_json(silent=True) or {}
+        book = data.get("book") or SHARED_STATS.get("current_file", "")
+        if not book:
+            return jsonify({"error": "Nije odabrana knjiga"}), 400
+
+        from core.engine import SkriptorijAllInOne
+
+        engine = SkriptorijAllInOne(
+            str(putanja_u_mapi(INPUT_DIR, book)), "dummy", SHARED_STATS, SHARED_CONTROLS
+        )
+        obrisano = engine.obrisi_cache(samo_losi=False)
+        return jsonify(
+            {
+                "status": "ok",
+                "obrisano": obrisano,
+                "poruka": f"Obrisan kompletan cache: {obrisano} blokova",
+            }
+        )
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+# ── FIX: Ispravljeni review endpointi ────────────────────────────────────────
+# Promjene:
+#   1. regex: r"[^a-zA-Z0-9_\-]" → r"[^a-zA-Z0-9_-]"  (uklonjen dvostruki backslash)
+#   2. Koristi CHECKPOINT_BASE_DIR umjesto PROJECTS_ROOT za putanje
+#   3. review_list: eksplicitno vraća jsonify([]) kad nema knjige — nikad HTML
+#   4. review_chunk: sve greške vraćaju jsonify({}) — nikad HTML 404
+
+
+def _resolve_chunk_path(chk_dir, stem: str):
+    """
+    Pronalazi .chk fajl za dati stem, bez obzira na ekstenziju u imenu.
+    Stem primjeri: "King_c43_r1.htm_blok_0" ili "King_c43_r1_blok_0"
+    Vraća Path objekt (može ne postojati) ili None ako ne može ni pronaći kandidata.
+    """
+    from pathlib import Path
+
+    import glob as _glob
+
+    chk_dir = Path(chk_dir)
+
+    # 1. Direktno poklapanje (F0.28: prihvati i .prevod.chk i .lektura.chk)
+    for ext in (".chk", ".prevod.chk", ".lektura.chk"):
+        direct = chk_dir / f"{stem}{ext}"
+        if direct.exists():
+            return direct
+
+    # 2. Ukloni .htm/.html/.xhtml ispred _blok_ i pokušaj ponovo
+    clean_stem2 = re.sub(r"\.(x?html?)(_blok_)", r"\2", stem, flags=re.IGNORECASE)
+    clean_stem3 = stem.replace(".htm_", "_").replace(".html_", "_")
+    clean_stem1 = re.sub(
+        r"\.(x?html?)(_.+)?$", r"\2", stem, flags=re.IGNORECASE
+    ).lstrip("_")
+
+    for s in (clean_stem2, clean_stem3, clean_stem1):
+        if s == stem:
+            continue
+        for ext in (".chk", ".prevod.chk", ".lektura.chk"):
+            p = chk_dir / f"{s}{ext}"
+            if p.exists():
+                return p
+
+    # 3. Glob fallback — traži po broju bloka
+    blok_match = re.search(r"_blok_(\d+)$", stem)
+    if blok_match:
+        blok_num = blok_match.group(1)
+        base_part = stem.split("_blok_")[0]
+        base_clean = re.sub(r"\.(x?html?)$", "", base_part, flags=re.IGNORECASE)
+        for pattern in (
+            (f"*{_glob.escape(base_clean)}*_blok_{blok_num}.chk",) if base_clean else ()
+        ):  # P2.23: bez generickog *_blok_N.chk (pogadjao tudje poglavlje/knjigu)
+            matches = list(chk_dir.glob(pattern))
+            if matches:
+                return matches[0]
+
+    # 4. Vrati nepostojeći path (pozivač provjerava .exists())
+    return chk_dir / f"{stem}.chk"
+
+
+@bp.route("/api/review/list", methods=["GET"])
+def review_list():
+    """
+    Vraća listu blokova označenih za ljudsku reviziju.
+
+    PATCH: Sada merga dva izvora:
+      1. human_review.json — blokovi koje je engine eksplicitno označio
+      2. quality_scores.json — blokovi ispod threshold-a (default: 6.0)
+         koji NISU označeni, ali ih treba prikazati korisniku
+
+    Query param: ?threshold=6.0 (opcionalno, default 6.0)
+    Uvijek vraća JSON — nikad HTML grešku.
+    """
+    try:
+        threshold = float(request.args.get("threshold", 6.0))
+
+        book = SHARED_STATS.get("current_file", "")
+        if not book:
+            last_book_path = Path(PROJECTS_ROOT) / "last_book.json"
+            if last_book_path.exists():
+                with contextlib.suppress(Exception):
+                    book = json.loads(last_book_path.read_text("utf-8")).get(
+                        "last_book", ""
+                    )
+
+        if not book:
+            return jsonify([])
+
+        clean = re.sub(r"[^a-zA-Z0-9_-]", "", Path(book).stem)
+        chk_base = CHECKPOINT_BASE_DIR / f"_skr_{clean}" / "checkpoints"
+
+        # ── Izvor 1: human_review.json ────────────────────────────────────────
+        review_items = []
+        seen_stems = set()
+
+        review_path = chk_base / "human_review.json"
+        if review_path.exists():
+            try:
+                raw = json.loads(review_path.read_text("utf-8"))
+                items = raw if isinstance(raw, list) else []
+                for item in items:
+                    stem = item.get("stem") or item.get("file", "")
+                    if stem and stem not in seen_stems:
+                        seen_stems.add(stem)
+                        # Osiguraj da item ima 'stem' polje
+                        item.setdefault("stem", stem)
+                        item.setdefault("source", "human_review")
+                        review_items.append(item)
+            except Exception:
+                logger.exception("[C1_http] processing.py:618 Exception")
+
+        # ── Izvor 2: quality_scores.json — blokovi ispod threshold-a ─────────
+        qs_path = chk_base / "quality_scores.json"
+        if qs_path.exists():
+            try:
+                scores = json.loads(qs_path.read_text("utf-8"))
+                for stem, score in sorted(scores.items()):
+                    if stem in seen_stems:
+                        continue  # Već u listi iz human_review
+                    try:
+                        score_f = float(score)
+                    except (TypeError, ValueError):
+                        continue
+                    if score_f < threshold:
+                        # Odredi file_name iz stem-a
+                        parts = stem.split("_blok_")
+                        file_name = parts[0] if len(parts) == 2 else stem
+                        blok_num = parts[1] if len(parts) == 2 else "?"
+
+                        # Kreiraj review item za prikaz u UI
+                        reason = _build_reason(score_f)
+                        review_items.append(
+                            {
+                                "stem": stem,
+                                "file": file_name,
+                                "blok": blok_num,
+                                "score": round(score_f, 1),
+                                "reason": reason,
+                                "source": "quality_scores",
+                                "preview": "—",
+                            }
+                        )
+                        seen_stems.add(stem)
+            except Exception:
+                logger.warning("[C2_parse] processing.py:653 Exception")
+
+        # Sortiraj: najlošiji blokovi (niži score) idu naprijed
+        review_items.sort(key=lambda x: float(x.get("score", 10.0)))
+
+        return jsonify(review_items)
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+def _build_reason(score: float) -> str:
+    """Generiše kratki razlog za prikaz u Review tabu na osnovu ocjene."""
+    if score < 2.0:
+        return "Kritično: vjerovatno prazan ili neprevedeni blok"
+    if score < 4.0:
+        return f"Kritična ocjena ({score:.1f}/10) — potrebna ponovna obrada"
+    if score < 6.0:
+        return f"Loša ocjena ({score:.1f}/10) — preporučuje se ručna korektura"
+    return f"Ocjena ispod praga ({score:.1f}/10)"
+
+
+@bp.route("/api/review/chunk/<path:chunk_stem>", methods=["GET", "POST"])
+def review_chunk(chunk_stem):
+    """
+    GET  — vraća tekst jednog .chk fajla za pregled/uređivanje.
+    POST — sprema izmijenjeni tekst nazad u .chk fajl.
+    Uvijek vraća JSON — nikad HTML grešku.
+    """
+    # FIX A1: spreci path traversal kroz <path:stem>
+    if "/" in chunk_stem or "\\" in chunk_stem or ".." in chunk_stem:
+        return jsonify({"error": "invalid stem"}), 400
+
+    try:
+        book = SHARED_STATS.get("current_file", "")
+        if not book:
+            last_book_path = Path(PROJECTS_ROOT) / "last_book.json"
+            if last_book_path.exists():
+                with contextlib.suppress(Exception):
+                    book = json.loads(last_book_path.read_text("utf-8")).get(
+                        "last_book", ""
+                    )
+
+        if not book:
+            # FIX: jsonify umjesto abort(404) — abort vraća HTML stranicu
+            return jsonify(
+                {"error": "Nema aktivne knjige. Odaberi knjigu pa pokušaj ponovo."}
+            ), 404
+
+        # F0.29: skini PREVEDENO_ i _PREVEDENO da bi se nasao pravi _skr_ folder (kao u engine.py)
+        _book_stem = Path(book).stem
+        _book_stem = re.sub(r"^(?:PREVEDENO_)+", "", _book_stem, flags=re.IGNORECASE)
+        _book_stem = re.sub(r"(?:_PREVEDENO|_STYLED)+$", "", _book_stem, flags=re.IGNORECASE)
+        clean = re.sub(r"[^a-zA-Z0-9_-]", "", _book_stem)
+
+        # FIX: koristi CHECKPOINT_BASE_DIR (ispravna putanja)
+        chk_dir = CHECKPOINT_BASE_DIR / f"_skr_{clean}" / "checkpoints"
+
+        # Podržava i .chk ekstenziju i bez nje
+        stem = chunk_stem.replace(".chk", "")
+        chk_path = _resolve_chunk_path(chk_dir, stem)
+
+        # F0.23: fallback na .prevod.chk / .lektura.chk kad glavni .chk ne postoji
+        if not chk_path.exists():
+            for suffix in (".prevod.chk", ".lektura.chk"):
+                candidate = chk_dir / f"{stem}{suffix}"
+                if candidate.exists():
+                    chk_path = candidate
+                    break
+
+        if request.method == "GET":
+            if not chk_path.exists():
+                return jsonify({"error": f"Chunk nije pronađen: {stem}"}), 404
+            text = chk_path.read_text("utf-8", errors="ignore")
+            return jsonify({"stem": stem, "text": text})
+
+        if request.method == "POST":
+            data = request.get_json(silent=True) or {}
+            new_text = data.get("text", "")
+            if not new_text.strip():
+                return jsonify({"error": "Prazan tekst"}), 400
+            # _L19_: ne pisati u .lektura.chk/.prevod.chk (packager ih preskace -> ispravak se gubi)
+            from core.chk_cilj import cilj_za_upis, sa_zaglavljem
+
+            _cilj = cilj_za_upis(chk_path)
+            if _cilj != chk_path:
+                new_text = sa_zaglavljem(chk_path, new_text)
+            _cilj.parent.mkdir(parents=True, exist_ok=True)
+            atomic_write_text(_cilj, new_text, encoding="utf-8")
+            return jsonify({"status": "ok", "stem": stem})
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@bp.route("/api/admin/rebuild_review", methods=["POST"])
+def rebuild_review():
+    """Ručno pokreće mark_for_review za prvi checkpoint aktivne knjige."""
+    import json as _json
+    import os as _os
+
+    from core.engine import SkriptorijAllInOne
+
+    # 1. Odredi aktivnu knjigu iz SHARED_STATS ili last_book.json
+    book = SHARED_STATS.get("current_file", "")
+    if not book:
+        lbp = Path(PROJECTS_ROOT) / "last_book.json"
+        if lbp.exists():
+            with contextlib.suppress(Exception):
+                book = _json.loads(lbp.read_text()).get("last_book", "")
+    if not book:
+        return jsonify({"error": "Nema aktivne knjige"}), 404
+
+    book_path = str(putanja_u_mapi(INPUT_DIR, book))
+    if not _os.path.exists(book_path):
+        return jsonify({"error": f"Knjiga {book} ne postoji"}), 404
+
+    # 2. Pokreni mark_for_review za prvi checkpoint
+    try:
+        eng = SkriptorijAllInOne(book_path, "dummy", SHARED_STATS, SHARED_CONTROLS)
+        chk_list = sorted(eng.checkpoint_dir.glob("*.chk"))
+        if not chk_list:
+            return jsonify({"error": "Nema checkpointa"}), 400
+        prvi = chk_list[0]
+
+        if hasattr(eng, "mark_for_review"):
+            eng.mark_for_review(str(prvi))
+
+        return jsonify({"status": "ok", "message": f"Review pokrenut za {prvi.name}"})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@bp.route("/api/epub_preview")
+def epub_preview():
+    """
+    Vraća PLAIN TEXT iz svih obrađenih .chk fajlova aktivne knjige.
+    Nikad ne vraća HTML grešku — uvijek text/plain.
+    """
+    from flask import Response
+
+    try:
+        book = SHARED_STATS.get("current_file", "") or SHARED_STATS.get(
+            "output_file", ""
+        )
+        if not book:
+            lbp = Path(PROJECTS_ROOT) / "last_book.json"
+            if lbp.exists():
+                with contextlib.suppress(Exception):
+                    book = json.loads(lbp.read_text("utf-8")).get("last_book", "")
+
+        if not book:
+            return Response(
+                "Nema aktivne knjige. Odaberi i pokreni obradu.", mimetype="text/plain"
+            )
+
+        clean = re.sub(r"[^a-zA-Z0-9_-]", "", Path(book).stem)
+        chk_dir = CHECKPOINT_BASE_DIR / f"_skr_{clean}" / "checkpoints"
+
+        if not chk_dir.exists():
+            return Response(
+                "Nema checkpointa. Obrada još nije počela.", mimetype="text/plain"
+            )
+
+        chk_files = sorted(chk_dir.glob("*.chk"))
+        if not chk_files:
+            return Response(
+                "Obrada u toku — nema još sačuvanih blokova.", mimetype="text/plain"
+            )
+
+        dijelovi = []
+        for chk in chk_files:
+            try:
+                tekst = chk.read_text("utf-8", errors="ignore").strip()
+                if tekst:
+                    dijelovi.append(tekst)
+            except Exception:
+                continue
+
+        if not dijelovi:
+            return Response("Checkpointi su prazni.", mimetype="text/plain")
+
+        # Spoji sve blokove s dvostrukim prelaskom — čist plain text
+        sadrzaj = "\n\n".join(dijelovi)
+        return Response(sadrzaj, mimetype="text/plain; charset=utf-8")
+
+    except Exception as e:
+        return Response(f"Greška: {e}", mimetype="text/plain")
+
+
+# ─── B3 FIX: epub_text + epub_plain endpointi za Revizija tab ─────────────────
+
+
+@bp.route("/api/epub_text/<path:book>")
+def epub_text(book):
+    """
+    Vraća sadržaj .chk fajlova za datu knjigu kao JSON lista blokova.
+    Koristi se u Revizija tabu za prikaz prevedenog teksta.
+    Response: {"blocks": [{"stem": "...", "text": "...", "score": 7.2}, ...]}
+    """
+    import json as _j
+    import re as _re
+
+    from processing.retro import _je_finalni_chk
+
+    try:
+        clean = _re.sub(r"[^a-zA-Z0-9_\-]", "", pathlib.Path(book).stem)
+        chk_dir = CHECKPOINT_BASE_DIR / f"_skr_{clean}" / "checkpoints"
+
+        if not chk_dir.exists():
+            return jsonify(
+                {"error": f"Checkpoint dir nije pronađen: {chk_dir}", "blocks": []}
+            ), 404
+
+        # Učitaj quality scores
+        qs_path = chk_dir / "quality_scores.json"
+        scores = {}
+        if qs_path.exists():
+            try:
+                raw_scores = _j.loads(qs_path.read_text("utf-8"))
+                for k, v in raw_scores.items():
+                    if isinstance(v, dict) and "score" in v:
+                        scores[k] = float(v["score"])
+                    elif isinstance(v, (int, float)):
+                        scores[k] = float(v)
+            except Exception:
+                logger.warning("[C2_parse] processing.py:1048 Exception")
+
+        # Učitaj sadržaj finalnih .chk fajlova
+        blocks = []
+        for chk in sorted(chk_dir.glob("*.chk")):
+            if not _je_finalni_chk(chk):
+                continue
+            try:
+                text = chk.read_text("utf-8", errors="ignore")
+                score = scores.get(chk.stem, None)
+                blocks.append(
+                    {
+                        "stem": chk.stem,
+                        "text": text,
+                        "score": round(score, 1) if score is not None else None,
+                    }
+                )
+            except Exception:
+                logger.exception("[C1_http] processing.py:1066 Exception")
+
+        return jsonify({"blocks": blocks, "total": len(blocks), "book": book})
+
+    except Exception as e:
+        return jsonify({"error": str(e), "blocks": []}), 500
+
+
+@bp.route("/api/epub_plain/<path:book>")
+def epub_plain(book):
+    """
+    Kao epub_text ali vraća plain text (bez HTML tagova) — za pretragu i diff.
+    Response: {"blocks": [{"stem": "...", "text": "...", "score": 7.2}, ...]}
+    """
+    import json as _j
+    import re as _re
+
+    from bs4 import BeautifulSoup
+
+    from config.settings import CHECKPOINT_BASE_DIR
+    from processing.retro import _je_finalni_chk
+
+    try:
+        clean = _re.sub(r"[^a-zA-Z0-9_\-]", "", pathlib.Path(book).stem)
+        chk_dir = CHECKPOINT_BASE_DIR / f"_skr_{clean}" / "checkpoints"
+
+        if not chk_dir.exists():
+            return jsonify(
+                {"error": f"Checkpoint dir nije pronađen: {chk_dir}", "blocks": []}
+            ), 404
+
+        qs_path = chk_dir / "quality_scores.json"
+        scores = {}
+        if qs_path.exists():
+            try:
+                raw_scores = _j.loads(qs_path.read_text("utf-8"))
+                for k, v in raw_scores.items():
+                    scores[k] = float(v["score"]) if isinstance(v, dict) else float(v)
+            except Exception:
+                logger.warning("[C2_parse] processing.py:1105 Exception")
+
+        blocks = []
+        for chk in sorted(chk_dir.glob("*.chk")):
+            if not _je_finalni_chk(chk):
+                continue
+            try:
+                raw = chk.read_text("utf-8", errors="ignore")
+                try:
+                    plain = BeautifulSoup(raw, "html.parser").get_text(
+                        separator=" ", strip=True
+                    )
+                except Exception:
+                    plain = _re.sub(r"<[^>]+>", " ", raw).strip()
+                score = scores.get(chk.stem, None)
+                blocks.append(
+                    {
+                        "stem": chk.stem,
+                        "text": plain,
+                        "score": round(score, 1) if score is not None else None,
+                    }
+                )
+            except Exception:
+                logger.exception("[C1_http] processing.py:1128 Exception")
+
+        return jsonify({"blocks": blocks, "total": len(blocks), "book": book})
+
+    except Exception as e:
+        return jsonify({"error": str(e), "blocks": []}), 500
+
+
+# ── P2.6 odluke: pamcenje korisnickih odluka s kartica revizije ──────────────
+@bp.route("/api/review/odluka", methods=["POST"])
+def review_odluka():
+    """Zapisuje odluku korisnika (ostavi / prevedi_ponovo / preskoci / ponisti). Uvijek JSON."""
+    from flask import request as _rq
+    from core import odluke as _od
+    d = _rq.get_json(silent=True) or {}
+    try:
+        zap = _od.zabiljezi(
+            str(d.get("knjiga", "")), str(d.get("blok", "")),
+            str(d.get("en", "")), str(d.get("hr", "")),
+            str(d.get("tip", "?")), str(d.get("odluka", "")), str(d.get("novo", "")),
+        )
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    return jsonify({"ok": True, "kljuc": zap["kljuc"]})
+
+
+@bp.route("/api/review/odluke/stat", methods=["GET"])
+def review_odluke_stat():
+    """Stvarna preciznost po vrsti greske iz korisnikovih klikova."""
+    from core import odluke as _od
+    return jsonify(_od.statistika())
+
+
+# ── P2.6 kartice: teske greske verifikatora za pregled ───────────────────────
+_P26_TIP_NAZIV = {
+    "negacija": "Smisao je obrnut (negacija)",
+    "broj": "Broj se ne slaže s originalom",
+    "izostavljeno": "Nešto je izostavljeno iz originala",
+    "dodano": "Dodano je nešto čega nema u originalu",
+    "ime": "Ime je krivo prevedeno",
+}
+_P26_EN_CACHE = {}
+_P26_ORIGINALI = ORIGINALI_DIR
+
+
+def _p26_ime_knjige():
+    """P05: ime datoteke aktivne knjige; current_file je tokom obrade ime poglavlja."""
+    cf = str(SHARED_STATS.get("current_file", "") or "")
+    if cf.lower().endswith((".epub", ".mobi", ".pdf")):
+        return cf
+    ak = str(SHARED_STATS.get("aktivna_knjiga", "") or "")
+    if ak:
+        return ak
+    try:
+        d = json.loads((Path(PROJECTS_ROOT) / "last_book.json").read_text("utf-8"))
+        return str(d.get("last_book", "") or "")
+    except (OSError, ValueError, AttributeError):
+        return ""
+
+
+def _p26_knjiga():
+    """P05: ime _skr_ mape aktivne knjige ili ''. Nikad najnovija ni 'slicna'."""
+    sd = SHARED_STATS.get("skr_dir", "")
+    if sd and str(Path(sd).name).startswith("_skr_"):
+        return re.sub(r"[^a-zA-Z0-9_-]", "", Path(sd).name[len("_skr_"):])
+    book = _p26_ime_knjige()
+    if not book or not re.search(r"[A-Za-z0-9]", book):
+        return ""
+    st = Path(book).stem
+    st = re.sub(r"^(?:PREVEDENO_)+", "", st, flags=re.IGNORECASE)
+    st = re.sub(r"(?:_PREVEDENO|_STYLED)+$", "", st, flags=re.IGNORECASE)
+    clean = re.sub(r"[^a-zA-Z0-9_-]", "", st)
+    base = Path(CHECKPOINT_BASE_DIR)
+    if not clean or (base / f"_skr_{clean}" / "checkpoints").exists():
+        return clean
+    from core.engine import _f10_skr_po_imenu
+
+    k = _f10_skr_po_imenu(clean, base)
+    return k.name[len("_skr_"):] if k is not None else clean
+
+
+def _p26_dodaj(out, putanja, tekst):
+    """B02 (R18a-8): kljuc ostaje ime poglavlja; istoimena poglavlja se spajaju."""
+    ime = putanja.rsplit("/", 1)[-1]
+    tekst = re.sub(r"\s+", " ", tekst)
+    out[ime] = f"{out[ime]} {tekst}" if ime in out else tekst
+
+
+def _p26_en_tekstovi(clean):
+    """EN tekst izvornog EPUB-a (trazi se po rijecima iz imena knjige); cache po knjizi."""
+    import html as _h
+    import zipfile
+    if clean in _P26_EN_CACHE:
+        return _P26_EN_CACHE[clean]
+    tok = [t for t in clean.lower().split("_") if t]
+    out = {}
+    if tok and _P26_ORIGINALI.exists():
+        for f in sorted(_P26_ORIGINALI.glob("*.epub")):
+            if all(t in f.name.lower() for t in tok):
+                try:
+                    with zipfile.ZipFile(f) as z:
+                        for n in z.namelist():
+                            if n.endswith((".html", ".xhtml")) and "/Text/" in n:
+                                raw = z.read(n).decode("utf-8", "ignore")
+                                t = _h.unescape(re.sub(r"<[^>]+>", " ", raw))
+                                _p26_dodaj(out, n, t)
+                except Exception as e:
+                    print("[P2.6] EN čitanje nije uspjelo:", f, repr(e))
+                break
+    if not out:  # P2.15 EN fallback: izvorni EPUB izvan Books/MoonReader/original
+        try:
+            _fb = _p26_izvorni_epub()
+            if _fb:
+                with zipfile.ZipFile(_fb) as z:
+                    for n in z.namelist():
+                        if n.endswith((".html", ".xhtml")):
+                            raw = z.read(n).decode("utf-8", "ignore")
+                            t = _h.unescape(re.sub(r"<[^>]+>", " ", raw))
+                            _p26_dodaj(out, n, t)
+        except Exception as e:
+            print("[P2.15] EN fallback nije uspio:", repr(e))
+    if out:  # B02 (R18a-8): prazan rezultat se ne pamti
+        _P26_EN_CACHE[clean] = out
+    return out
+
+
+def _p26_odlomak(tekstovi, blok, frag, n=300):
+    frag = re.sub(r"\s+", " ", (frag or "").strip())
+    if len(frag) < 6:
+        return ""
+    prvi = (blok.rsplit("_blok_", 1)[0] if "_blok_" in blok else blok.split(".html_blok")[0] + ".html")
+    redoslijed = ([prvi] if prvi in tekstovi else []) + [k for k in sorted(tekstovi) if k != prvi]
+    for k in redoslijed:
+        t = tekstovi[k]
+        for f in (frag, frag.replace("\u2019", "'"), frag.replace("'", "\u2019")):
+            i = t.find(f)
+            if i >= 0:
+                return t[max(0, i - n): i + len(f) + n]
+    return ""
+
+
+@bp.route("/api/review/kartice", methods=["GET"])
+def review_kartice():
+    """Kartice revizije: samo teske greske verifikatora, bez vec odlucenih. Uvijek JSON."""
+    from core import odluke as _od
+    from core.natural_sort import natural_sort_key
+    from core.verifier import OZNAKA_TEZKI_TIPOVI as _TEZ
+    try:
+        clean = _p26_knjiga()
+        if not clean:
+            return jsonify({"error": "Nema aktivne knjige."}), 404
+        ck = CHECKPOINT_BASE_DIR / f"_skr_{clean}" / "checkpoints"
+        qv = ck / "quality_verifier.json"
+        if not qv.exists():
+            return jsonify({"error": "Nema rezultata verifikatora za ovu knjigu."}), 404
+        d = json.loads(qv.read_text("utf-8"))
+        en_t = _p26_en_tekstovi(clean)
+        kartice = []
+        d = d if isinstance(d, dict) else {}
+        for k, v in sorted(d.items(), key=lambda kv: natural_sort_key(kv[0])):
+            if not isinstance(v, dict) or v.get("verifier") == "skip":
+                continue
+            hr_plain = None
+            for g in (v.get("greske") or []):
+                if not isinstance(g, dict):
+                    continue
+                tip = g.get("tip")
+                if tip not in _TEZ:
+                    continue
+                en = g.get("en_fragment") or ""
+                hr = (g.get("hr_fragment") or "").strip()
+                if _od.je_odbacen(en, hr) or _od.odlucen(clean, en, hr):
+                    continue
+                if hr_plain is None:
+                    p = ck / (k if k.endswith(".chk") else k + ".chk")
+                    raw = p.read_text("utf-8", "ignore") if p.exists() else ""
+                    raw = re.sub(r"<!--.*?-->", " ", raw, flags=re.S)
+                    hr_plain = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", raw))
+                if tip in ("izostavljeno", "dodano"):
+                    try:
+                        from core import sidro as _sd
+                        _s = _sd.sidro_za_blok(en_t, ck, k, tip, en, hr, hr_plain)
+                    except Exception as _se:
+                        print("[P2.15] sidro greška:", repr(_se))
+                        _s = None
+                    if _s:
+                        en, hr = _s["en"], _s["hr"]
+                        if _od.je_odbacen(en, hr) or _od.odlucen(clean, en, hr):
+                            continue
+                        _sd.zapamti((clean, k, hr), {"novo": _s.get("novo"), "tip": tip})
+                kartice.append({
+                    "id": len(kartice) + 1, "knjiga": clean, "blok": k, "tip": tip,
+                    "tip_naziv": _P26_TIP_NAZIV.get(tip, tip),
+                    "en": en, "hr": hr,
+                    "en_kontekst": _p26_odlomak(en_t, k, en),
+                    "hr_kontekst": _p26_odlomak({"x": hr_plain}, "", hr, 200),
+                })
+        return jsonify(kartice)
+    except Exception as e:
+        print("[P2.6] review_kartice greška:", repr(e))
+        return jsonify({"error": str(e)}), 500
+
+
+@bp.route("/revizija", methods=["GET"])
+def revizija_stranica():
+    from flask import render_template
+    return render_template("revizija.html")
+
+
+# ── P2.6 prevedi: prijedlog novog prijevoda jednog fragmenta (ne mijenja .chk) ─
+_P26_PREVEDI_SYS = (
+    "Ti si profesionalni književni prevoditelj s engleskog na hrvatski/bosanski. "
+    "Dobit ćeš engleski odlomak, naš prijevod tog odlomka i FRAGMENT prijevoda koji je netočan. "
+    "Vrati ISKLJUČIVO ispravljeni fragment (zamjenu za označeni fragment): jedan redak, "
+    "bez objašnjenja i bez navodnika. Zamjena mora gramatički i stilski stati na mjesto "
+    "fragmenta u rečenici. Koristi samo postojeće, uobičajene riječi, ne izmišljaj riječi. "
+    "Zadrži ton i registar originala (sleng i psovke ostaju)."
+)
+
+
+def _p26_ocisti(txt, staro):
+    """Iz odgovora modela uzme prvi redak; '' ako nije upotrebljiv."""
+    redovi = [r for r in (txt or "").strip().splitlines() if r.strip()]
+    t = redovi[0].strip() if redovi else ""
+    t = re.sub(r"^(?:prijevod|novo|zamjena|rješenje)\s*:\s*", "", t, flags=re.IGNORECASE)
+    t = t.strip("`* \t")
+    if len(t) >= 2 and t[0] == t[-1] == '"' and not staro.startswith('"'):
+        t = t[1:-1].strip()
+    if not t or t == staro or "<" in t or ">" in t or len(t) > max(80, 3 * len(staro)):
+        return ""
+    return t
+
+
+def _p26_provjera_jezika(novo, hr, en, tip):
+    """B02 (R18a-10): za sve vrste gresaka -> (latinicni prijedlog, razlog odbijanja ili '')."""
+    from core.gate_provjere import broj_cirilice, cir2lat
+    from core.sidro import _n
+    from core.text_utils import _en_recenice
+
+    t = cir2lat(novo or "").strip()
+    if not t:
+        return t, "prazno"
+    if broj_cirilice(t):
+        return t, "ćirilica"
+    prepisan_en = tip != "ime" and len(t.split()) >= 3 and _n(t) == _n(en)
+    if prepisan_en or _en_recenice(t):
+        return t, "engleski tekst"
+    if t == hr:
+        return t, "isto kao staro"
+    return t, ""
+
+
+def _p26_ai_prevedi(prompt, br, blok):
+    """Jedan AI poziv (uloga VERIFIER s vlastitim sistemskim promptom, kao tools/arbitar_run.py)."""
+    import asyncio
+
+    from core.engine import SkriptorijAllInOne
+    import shutil as _sh
+    import tempfile as _tf
+    clean = _p26_knjiga()
+    izvor = _p26_izvorni_epub()
+    if not izvor or not clean:
+        raise RuntimeError("Izvorni EPUB aktivne knjige nije pronađen (INPUT_DIR, original/, Download/).")
+    # kopija pod imenom <knjiga>.epub: engine izvodi _skr_ folder iz imena izvora (bez zalutalih foldera)
+    _tmpd = Path(_tf.mkdtemp(prefix="p26ai_"))
+    full = _tmpd / (clean + ".epub")
+    try:
+        _sh.copy2(izvor, full)
+        engine = SkriptorijAllInOne(str(full), "V10_TURBO", {}, {})
+
+        async def _zovi():
+            r = await engine._call_ai_engine(prompt, br, uloga="VERIFIER", filename=blok,
+                                             sys_override=_P26_PREVEDI_SYS, tip_bloka="naracija")
+            txt = r[0] if isinstance(r, (tuple, list)) and r else r
+            return txt if isinstance(txt, str) else ""
+
+        return asyncio.run(_zovi())
+    finally:
+        _sh.rmtree(_tmpd, ignore_errors=True)
+
+
+@bp.route("/api/review/prevedi", methods=["POST"])
+def review_prevedi():
+    """Prijedlog novog prijevoda jednog fragmenta. Ne mijenja nikakav fajl. Uvijek JSON."""
+    from flask import request as _rq
+    d = _rq.get_json(silent=True) or {}
+    en = str(d.get("en", "")).strip()
+    hr = str(d.get("hr", "")).strip()
+    if not hr and str(d.get("tip", "")) in ("izostavljeno", "dodano"):
+        return jsonify({"error": "Mjesto u prijevodu nije moguće odrediti automatski. Ostavi ili preskoči."}), 422
+    if not en or not hr:
+        return jsonify({"error": "Nedostaje fragment."}), 400
+    _tip_raw = str(d.get("tip", ""))
+    if _tip_raw in ("izostavljeno", "dodano"):
+        from core import sidro as _sd
+        _knj = str(d.get("knjiga") or _p26_knjiga() or "")
+        _kes = _sd.KES.get((_knj, str(d.get("blok", "")), hr)) or {}
+        if _kes.get("novo"):
+            return jsonify({"prijedlog": _kes["novo"]})
+        if _tip_raw == "dodano":
+            return jsonify({"error": "Dodani dio nije pronađen u prijevodu. Ostavi ili preskoči."}), 422
+        _enk = str(d.get("en_kontekst", "")).strip()[:700] or en
+        _hrk = str(d.get("hr_kontekst", "")).strip()[:500] or hr
+        _prompt_i = (
+            f"ENGLESKI ODLOMAK:\n{_enk}\n\nNAŠ PRIJEVOD (odlomak):\n{_hrk}\n\n"
+            f"U našem prijevodu nedostaje prijevod ovog engleskog dijela:\n{en}\n\n"
+            f"TEKST KOJI MIJENJAMO (susjedni tekst našeg prijevoda):\n{hr}\n\n"
+            "Vrati SAMO taj tekst, ali s ubačenim prijevodom nedostajućeg dijela na ispravnom mjestu "
+            "(ijekavica, latinica). Ništa drugo ne mijenjaj, bez objašnjenja."
+        )
+        try:
+            _odg = _p26_ai_prevedi(_prompt_i, int(d.get("id", 0) or 0), str(d.get("blok", "")))
+        except Exception as e:
+            print("[P2.15] prevedi izostavljeno greška:", repr(e))
+            return jsonify({"error": str(e)}), 500
+        _novo = (_p26_ocisti(_odg, hr) or "").strip()
+        if not _novo:
+            _novo = str(_odg or "").strip().strip('"„“”')
+        _novo, _razlog = _p26_provjera_jezika(_novo, hr, en, _tip_raw)
+        _ok = not _razlog
+        if _ok:
+            _ok, _razlog = _sd.provjeri_prijedlog(hr, en, _novo)
+        if not _ok:
+            return jsonify({"error": "Prijedlog nije prošao provjeru (" + _razlog + "). Pokušaj ponovo ili preskoči."}), 502
+        return jsonify({"prijedlog": _novo})
+    enk = str(d.get("en_kontekst", "")).strip()[:700] or en
+    hrk = str(d.get("hr_kontekst", "")).strip()[:500] or hr
+    tip = _P26_TIP_NAZIV.get(str(d.get("tip", "")), str(d.get("tip", "")))
+    prompt = (
+        f"ENGLESKI ODLOMAK:\n{enk}\n\nNAŠ PRIJEVOD:\n{hrk}\n\n"
+        f"NETOČAN FRAGMENT: {hr}\nOdgovarajući engleski fragment: {en}\n"
+        f"Vrsta greške: {tip}\n\nZamjena za netočan fragment:"
+    )
+    try:
+        odg = _p26_ai_prevedi(prompt, int(d.get("id", 0) or 0), str(d.get("blok", "")))
+    except Exception as e:
+        print("[P2.6] prevedi greška:", repr(e))
+        return jsonify({"error": str(e)}), 500
+    novo = _p26_ocisti(odg, hr)
+    if not novo:
+        return jsonify({"error": "Model nije vratio upotrebljiv prijedlog. Pokušaj ponovo ili ostavi staro."}), 502
+    novo, razlog = _p26_provjera_jezika(novo, hr, en, _tip_raw)
+    if razlog:
+        return jsonify({"error": "Prijedlog nije prošao provjeru (" + razlog + "). Pokušaj ponovo ili ostavi staro."}), 502
+    return jsonify({"prijedlog": novo})
+
+
+
+# ── P2.6e zavrsi: primijeni odluke s kartica -> slozi EPUB -> kapija ─────────
+_P26_DOWNLOAD = DOWNLOAD_DIR
+
+
+def _p26_izvorni_epub():
+    """Izvorni (EN) EPUB aktivne knjige: 1) INPUT_DIR/current_file, 2) ime == knjiga ili sve rijeci iz imena
+    u INPUT_DIR, original/ i Download/ (bez PREVEDENO/STYLED/styled_bak). None ako ga nema."""
+    book = _p26_ime_knjige()
+    if book:
+        p = Path(INPUT_DIR) / book
+        if p.exists():
+            return p
+    clean = _p26_knjiga()
+    if not clean:
+        return None
+    tok = [t for t in clean.lower().split("_") if t]
+    kand = []
+    for di, d in enumerate((Path(INPUT_DIR), _P26_ORIGINALI, _P26_DOWNLOAD)):
+        if not d.exists():
+            continue
+        for f in d.glob("*.epub"):
+            n = f.name.lower()
+            if any(x in n for x in ("prevedeno", "styled")):
+                continue
+            st = re.sub(r"[^a-zA-Z0-9_-]", "", f.stem)
+            if st == clean:
+                skor = 0
+            elif tok and all(t in n for t in tok):
+                skor = 1
+            else:
+                continue
+            kand.append((skor, di, -f.stat().st_mtime, f))
+    if not kand:
+        return None
+    kand.sort(key=lambda x: x[:3])
+    return kand[0][3]
+
+
+@bp.route("/api/review/zavrsi", methods=["POST"])
+def review_zavrsi():
+    """Primjenjuje odluke s kartica na .chk, slaze EPUB i pokrece kapiju.
+    {"dry": true}: samo broji ispravke (ne mijenja nista). Inace pokrece pozadinski tok (202). Uvijek JSON."""
+    from flask import request as _rq
+
+    from core import zavrsi as _z
+    d = _rq.get_json(silent=True) or {}
+    dry = bool(d.get("dry"))
+    try:
+        clean = _p26_knjiga()
+        if not clean:
+            return jsonify({"error": "Nema aktivne knjige."}), 404
+        ck = CHECKPOINT_BASE_DIR / f"_skr_{clean}" / "checkpoints"
+        if not ck.exists():
+            return jsonify({"error": "Nema checkpoint foldera za ovu knjigu."}), 404
+        izvor = _p26_izvorni_epub()
+        if dry:
+            return jsonify(_z.pokreni(clean, izvor, ck, dry=True))
+        if izvor is None:
+            return jsonify({"error": "Izvorni EPUB nije u ulaznoj mapi."}), 404
+        if not _z.zapocni(clean, str(izvor), ck):
+            return jsonify({"error": "Završi je već u tijeku.", "status": _z.status()}), 409
+        return jsonify({"ok": True, "poruka": "Pokrenuto.", "status": _z.status()}), 202
+    except Exception as e:
+        print("[P2.6e] review_zavrsi greška:", repr(e))
+        return jsonify({"error": str(e)}), 500
+
+
+@bp.route("/api/review/zavrsi/status", methods=["GET"])
+def review_zavrsi_status():
+    from core import zavrsi as _z
+    return jsonify(_z.status())

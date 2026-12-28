@@ -1,0 +1,121 @@
+{
+ "izvor": "/storage/emulated/0/Download/booklyfi_audit/Joe_Abercrombie_The_Age_of_Madness_Trilogy_PREVEDENO_STYLED_fixes.csv",
+ "ukupno_original": 371,
+ "ukupno_cisto": 19,
+ "parovi": [
+  {
+   "staro": "okay",
+   "novo": "u redu",
+   "vrsta": "purizam",
+   "count": 20
+  },
+  {
+   "staro": "izuzetno",
+   "novo": "iznimka",
+   "vrsta": "dijalekt",
+   "count": 14
+  },
+  {
+   "staro": "Oko oko",
+   "novo": "Oko",
+   "vrsta": "ponovljena_riječ",
+   "count": 8
+  },
+  {
+   "staro": "tačke",
+   "novo": "točka",
+   "vrsta": "dijalekt",
+   "count": 3
+  },
+  {
+   "staro": "kontaktiraš",
+   "novo": "obratiti se",
+   "vrsta": "purizam",
+   "count": 3
+  },
+  {
+   "staro": "Izuzetna",
+   "novo": "iznimka",
+   "vrsta": "dijalekt",
+   "count": 3
+  },
+  {
+   "staro": "biznisom",
+   "novo": "posao",
+   "vrsta": "purizam",
+   "count": 2
+  },
+  {
+   "staro": "Izuzetno",
+   "novo": "iznimka",
+   "vrsta": "dijalekt",
+   "count": 2
+  },
+  {
+   "staro": "biznisu",
+   "novo": "posao",
+   "vrsta": "purizam",
+   "count": 1
+  },
+  {
+   "staro": "to to",
+   "novo": "to",
+   "vrsta": "ponovljena_riječ",
+   "count": 1
+  },
+  {
+   "staro": "izuzetkom",
+   "novo": "iznimka",
+   "vrsta": "dijalekt",
+   "count": 1
+  },
+  {
+   "staro": "oficiru",
+   "novo": "časnik",
+   "vrsta": "dijalekt",
+   "count": 1
+  },
+  {
+   "staro": "Okay",
+   "novo": "u redu",
+   "vrsta": "purizam",
+   "count": 1
+  },
+  {
+   "staro": "gledati naprijed prema",
+   "novo": "veseliti se",
+   "vrsta": "kalk",
+   "count": 1
+  },
+  {
+   "staro": "Veliko Veliko",
+   "novo": "Veliko",
+   "vrsta": "ponovljena_riječ",
+   "count": 1
+  },
+  {
+   "staro": "fokusirati",
+   "novo": "usredotočiti",
+   "vrsta": "purizam",
+   "count": 1
+  },
+  {
+   "staro": "si si",
+   "novo": "si",
+   "vrsta": "ponovljena_riječ",
+   "count": 1
+  },
+  {
+   "staro": "dati priliku da",
+   "novo": "pružiti priliku",
+   "vrsta": "kalk",
+   "count": 1
+  },
+  {
+   "staro": "oficir",
+   "novo": "časnik",
+   "vrsta": "dijalekt",
+   "count": 1
+  }
+ ]
+}
