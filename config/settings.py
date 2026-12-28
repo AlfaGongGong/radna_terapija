@@ -16,7 +16,7 @@ def _int_okolina(naziv: str, zadano: int, najmanje: int = 1, najvise: int = 6553
     return v if najmanje <= v <= najvise else zadano
 
 
-PORT: int = _int_okolina("SKRIPTORIJ_PORT", 8080)
+PORT: int = _int_okolina("SKRIPTORIJ_PORT", 8081)
 
 # Unique ID for this server process — changes on every restart
 SERVER_RUN_ID: str = str(uuid.uuid4())
@@ -31,7 +31,7 @@ _PROJECT_ROOT: Path = Path(__file__).resolve().parent.parent
 INPUT_DIR: Path = Path(
     os.environ.get(
         "SKRIPTORIJ_INPUT_DIR",
-        os.path.join(os.path.expanduser("~"), "Skriptorij", "data"),
+        os.path.join(os.path.expanduser("~"), "RadnaTerapija", "data"),
     )
 )
 try:
@@ -43,7 +43,7 @@ except OSError as _exc:
     os.makedirs(INPUT_DIR, exist_ok=True)
 
 # Izlazni direktorij — Moon+ Reader biblioteka na Androidu.
-_DEFAULT_OUTPUT = "/storage/emulated/0/Books/MoonReader/booklyfi"
+_DEFAULT_OUTPUT = "/storage/emulated/0/Books/MoonReader/radna_terapija"
 OUTPUT_DIR: Path = Path(os.environ.get("SKRIPTORIJ_OUTPUT_DIR", _DEFAULT_OUTPUT))
 
 try:
@@ -53,7 +53,7 @@ except OSError:
     OUTPUT_DIR = INPUT_DIR
 
 # ── Checkpoint putanje ────────────────────────────────────────────────────────
-_ANDROID_CHECKPOINT_DIR = Path("/storage/emulated/0/booklyfi_checkpoints")
+_ANDROID_CHECKPOINT_DIR = Path("/storage/emulated/0/radna_terapija_checkpoints")
 _LOCAL_CHECKPOINT_DIR = INPUT_DIR / "_checkpoints"
 
 
@@ -94,8 +94,8 @@ PROJECTS_ROOT: Path = INPUT_DIR
 # ── G18: putanje (jedan izvor istine; sve se moze nadjacati okolinom) ──────────
 # Na Androidu (Termux) ostaju stare lokacije; bez /storage/emulated/0 pada na ~/Skriptorij.
 PROJECT_ROOT: Path = _PROJECT_ROOT
-_ANDROID_BOOKS = Path("/storage/emulated/0/Books/MoonReader")
-_HOME_SKR = Path(os.path.expanduser("~")) / "Skriptorij"
+_ANDROID_BOOKS = Path("/storage/emulated/0/Books/MoonReader/radna_terapija_rad")
+_HOME_SKR = Path(os.path.expanduser("~")) / "RadnaTerapija"
 
 
 def _android_ili(rel: str, lokalno: Path) -> Path:

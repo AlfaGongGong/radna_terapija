@@ -2,7 +2,7 @@
 ## Stanje
 Kopija skriptorija (2494be1) za refaktoring. Stari repo se ne dira. Plan u REFAKTOR.md.
 ## LEDGER
-- [ ] F0a: odvojiti mape i port od starog projekta (ne pokretati aplikaciju prije toga)
+- [x] F0a: mape, checkpointi i port odvojeni (ime u sucelju ostaje)
 - [ ] R13b-6: naslov koji pocinje sa "Za ", "Uvod", "Predgovor" ne smije se odbaciti
 - [ ] R17-12: govorni proxy pamti lose kljuceve
 

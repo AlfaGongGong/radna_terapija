@@ -27,7 +27,7 @@ Rute su razbacane: app.py, api/routes/processing.py, api/routes/qualities.py, ap
 - Testovi koji citaju izvorni kod prepravljaju se u testove ponasanja u istom koraku.
 
 ## Koraci
-- [ ] F0a Odvajanje od starog: vlastita ulazna mapa (sada ~/Skriptorij/data), checkpointi (booklyfi_checkpoints), izlaz (MoonReader/booklyfi), port (8080), ime u kodu i sucelju. Dok se ne zavrsi, nova aplikacija se NE POKRECE
+- [x] F0a Odvajanje: vlastite mape, checkpointi i port 8081 (ostaje: ime u sucelju)
 - [ ] F0b Zastita: test koji pamti sve rute i metode; test izlaza stilizatora na mini knjizi
 - [ ] F1 Mrtvi kod (raniji M01-M04): obrisati prije selidbe
 - [ ] F2 Rute: create_app u api/routes/ po temama, zajednicko stanje u api/state.py, izbaciti P2.3 i P2.6

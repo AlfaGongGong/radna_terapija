@@ -32,7 +32,7 @@ def _download_dir(env=None):
     """R9-25: Download mapa iz okoline (BOOKLYFI_DOWNLOAD_DIR); Android kao dosad, inace ~/Skriptorij/Download."""
     env = os.environ if env is None else env
     zadano = ("/storage/emulated/0/Download" if Path("/storage/emulated/0").is_dir()
-              else str(Path.home() / "Skriptorij" / "Download"))
+              else str(Path.home() / "RadnaTerapija" / "Download"))
     return Path(env.get("BOOKLYFI_DOWNLOAD_DIR") or zadano)
 
 
